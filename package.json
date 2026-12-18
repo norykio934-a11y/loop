@@ -1,0 +1,18 @@
+{
+  "name": "daira-loop-app",
+  "version": "1.0.0",
+  "description": "دائرة — تطبيق تبادل حر بلا نقود",
+  "private": true,
+  "scripts": {
+    "prepare:web": "mkdir -p www && cp index.html www/index.html",
+    "cap:sync": "npm run prepare:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor-firebase/authentication": "^6.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

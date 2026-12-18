@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F5F0" />
+  <title>دائرة — تبادل حر بلا نقود</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EDEBE3;
+      --bg-hover: #E6E3D8;
+      --ink-primary: #171715;
+      --ink-secondary: #68665F;
+      --ink-tertiary: #9A978E;
+      --border: #E5E2D9;
+      --border-strong: #D3CFC3;
+
+      --accent-forest: #155E43;
+      --accent-forest-soft: #E6F2ED;
+      --accent-clay: #C8522E;
+      --accent-clay-soft: #FBECE7;
+      --accent-ink-btn: #171715;
+      --accent-ink-btn-text: #FAF9F5;
+
+      --shadow-sm: 0 1px 2px rgba(23, 23, 21, 0.04);
+      --shadow-md: 0 8px 24px rgba(23, 23, 21, 0.06);
+      --shadow-sheet: 0 -12px 40px rgba(23, 23, 21, 0.14);
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #121211;
+      --bg-card: #1B1B19;
+      --bg-subtle: #252522;
+      --bg-hover: #2E2E2A;
+      --ink-primary: #F4F3EE;
+      --ink-secondary: #A19F96;
+      --ink-tertiary: #716F68;
+      --border: #2B2B27;
+      --border-strong: #3B3B36;
+
+      --accent-forest: #3DA67B;
+      --accent-forest-soft: rgba(61, 166, 123, 0.14);
+      --accent-clay: #E67552;
+      --accent-clay-soft: rgba(230, 117, 82, 0.14);
+      --accent-ink-btn: #F4F3EE;
+      --accent-ink-btn-text: #121211;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+      --shadow-sheet: 0 -16px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+
+    .app-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      height: 100vh;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    @media (min-width: 540px) {
+      body { background: #E8E6DF; }
+      [data-theme="dark"] body { background: #090908; }
+      .app-frame {
+        max-width: 440px;
+        height: 92vh;
+        max-height: 900px;
+        border-radius: 32px;
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.14);
+      }
+    }
+
+    /* Fullscreen Overlays: Boot / Auth / Phone */
+    .gate-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-canvas);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      animation: fadeSlide 0.35s var(--ease-out);
+    }
+    .gate-screen.visible { display: flex; }
+
+    .gate-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2.5px solid var(--border-strong);
+      border-top-color: var(--ink-primary);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-mark {
+      width: 54px; height: 54px; border-radius: 17px;
+      background: var(--ink-primary); color: var(--bg-canvas);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; box-shadow: var(--shadow-md);
+    }
+
+    .auth-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 6px; }
+    .auth-sub { font-size: 0.85rem; color: var(--ink-secondary); line-height: 1.6; max-width: 310px; }
+
+    .auth-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 18px;
+      text-align: right;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .divider-or {
+      display: flex; align-items: center; gap: 10px;
+      margin: 14px 0; color: var(--ink-tertiary); font-size: 0.76rem;
+    }
+    .divider-or::before, .divider-or::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .google-btn {
+      width: 100%; padding: 13px 16px; border-radius: 13px;
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      color: var(--ink-primary); font-family: inherit; font-size: 0.89rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: all 0.2s var(--ease-out);
+    }
+    .google-btn:hover { background: var(--bg-subtle); }
+    .google-btn:active { transform: scale(0.98); }
+    .google-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Live Floating Push Banner */
+    .live-banner {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 14px; right: 14px; z-index: 95;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-right: 4px solid var(--accent-forest);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
+      transform: translateY(-160%); opacity: 0; pointer-events: none;
+      transition: all 0.36s var(--ease-out);
+    }
+    .live-banner.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+    /* Header */
+    .header {
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-canvas); z-index: 10;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--ink-primary); color: var(--bg-canvas);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-caption { font-size: 0.7rem; color: var(--ink-secondary); font-weight: 500; }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+
+    .icon-btn {
+      position: relative;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-primary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s var(--ease-out);
+    }
+    .icon-btn:hover { background: var(--bg-subtle); }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .bell-count {
+      position: absolute; top: -3px; left: -3px;
+      min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 99px; background: var(--accent-clay); color: #fff;
+      font-size: 0.65rem; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+      border: 2px solid var(--bg-canvas);
+    }
+    .bell-count.show { display: flex; }
+
+    /* Viewport */
+    .viewport {
+      flex: 1; overflow-y: auto;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+      scrollbar-width: none;
+    }
+    .viewport::-webkit-scrollbar { display: none; }
+
+    .view { display: none; animation: fadeSlide 0.34s var(--ease-out) forwards; }
+    .view.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search & Filter Pills */
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box svg {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%); color: var(--ink-tertiary); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 11px 40px 11px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-primary); font-family: inherit; font-size: 0.87rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--ink-primary); }
+
+    .pills-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+    .pills-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0; padding: 7px 13px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-secondary); font-family: inherit; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s var(--ease-out);
+    }
+    .pill.active {
+      background: var(--accent-ink-btn); color: var(--accent-ink-btn-text); border-color: var(--accent-ink-btn);
+    }
+
+    /* Composer Trigger */
+    .composer-trigger {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 13px 15px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.2s var(--ease-out);
+    }
+    .composer-trigger:active { transform: scale(0.985); }
+    .composer-left { display: flex; align-items: center; gap: 12px; }
+    .plus-circle {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--accent-forest-soft); color: var(--accent-forest);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 11px; }
+    .section-head h2 { font-size: 0.95rem; font-weight: 700; }
+    .section-head span { font-size: 0.75rem; color: var(--ink-secondary); }
+
+    /* Listing Card */
+    .listing-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .author-meta { display: flex; align-items: center; gap: 9px; }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-subtle); color: var(--ink-primary);
+      font-size: 0.82rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); overflow: hidden; flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .author-name { font-size: 0.84rem; font-weight: 600; line-height: 1.2; }
+    .author-sub { font-size: 0.71rem; color: var(--ink-tertiary); }
+
+    .tag-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.71rem; font-weight: 600;
+    }
+    .tag-open { background: var(--accent-clay-soft); color: var(--accent-clay); }
+    .tag-specific { background: var(--accent-forest-soft); color: var(--accent-forest); }
+    .tag-neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    .listing-thumb {
+      width: 100%; height: 175px; object-fit: cover;
+      border-radius: 13px; margin-bottom: 11px; border: 1px solid var(--border);
+    }
+
+    .listing-title { font-size: 1rem; font-weight: 700; line-height: 1.4; margin-bottom: 5px; }
+    .listing-desc { font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.55; margin-bottom: 11px; }
+
+    .need-strip {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .need-label { font-size: 0.7rem; color: var(--ink-tertiary); display: block; }
+    .need-val { font-size: 0.82rem; font-weight: 600; color: var(--ink-primary); }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .social-actions { display: flex; align-items: center; gap: 6px; }
+
+    .engage-btn {
+      font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      padding: 7px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; transition: all 0.2s var(--ease-out);
+    }
+    .engage-btn:active { transform: scale(0.94); }
+    .engage-btn.interested-on {
+      background: var(--accent-forest-soft);
+      border-color: rgba(21, 94, 67, 0.35);
+      color: var(--accent-forest);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      padding: 9px 15px; border-radius: 12px; border: none;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; text-decoration: none; transition: all 0.2s var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-dark { background: var(--accent-ink-btn); color: var(--accent-ink-btn-text); }
+    .btn-forest { background: var(--accent-forest); color: #FFFFFF; }
+    .btn-ghost { background: var(--bg-subtle); color: var(--ink-primary); }
+    .btn-danger { background: var(--accent-clay-soft); color: var(--accent-clay); }
+    .btn-full { width: 100%; padding: 13px 18px; font-size: 0.9rem; border-radius: 14px; }
+
+    /* Loops & Rooms */
+    .loop-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 17px; margin-bottom: 14px; box-shadow: var(--shadow-md);
+    }
+    .loop-svg-box {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 6px; margin: 14px 0; display: flex; justify-content: center;
+    }
+    .flow-line { stroke-dasharray: 5 5; animation: dashMove 1.4s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -20; } }
+
+    .step-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .step-index {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--bg-subtle); color: var(--ink-primary);
+      font-size: 0.74rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .step-index.me { background: var(--accent-forest); color: #fff; }
+
+    .contact-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .contact-link {
+      font-size: 0.72rem; font-weight: 600; padding: 4px 9px;
+      border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .contact-wa { background: var(--accent-forest-soft); color: var(--accent-forest); }
+    .contact-tel { background: var(--bg-subtle); color: var(--ink-primary); }
+
+    .progress-bar-track {
+      height: 6px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; margin: 12px 0 15px;
+    }
+    .progress-bar-fill { height: 100%; background: var(--accent-forest); border-radius: 99px; transition: width 0.55s var(--ease-out); }
+
+    .chat-box {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; min-height: 130px; max-height: 230px; overflow-y: auto;
+      margin: 14px 0 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .msg {
+      max-width: 84%; padding: 8px 12px; border-radius: 13px;
+      font-size: 0.81rem; line-height: 1.45; word-break: break-word;
+    }
+    .msg.other { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); }
+    .msg.mine { align-self: flex-end; background: var(--accent-ink-btn); color: var(--accent-ink-btn-text); }
+    .msg-sender { font-size: 0.68rem; opacity: 0.7; display: block; margin-bottom: 2px; font-weight: 600; }
+    .chat-input-row { display: flex; gap: 8px; }
+
+    .comment-item {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 13px; margin-bottom: 9px;
+    }
+    .comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 0.77rem; }
+    .comment-body { font-size: 0.83rem; line-height: 1.5; color: var(--ink-primary); word-break: break-word; }
+
+    .notif-item {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
+    }
+    .notif-item.unread { border-right: 3px solid var(--accent-forest); background: var(--accent-forest-soft); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; font-family: inherit; color: var(--ink-tertiary);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.71rem; font-weight: 600; padding: 6px 4px; border-radius: 12px;
+      cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--ink-primary); }
+    .nav-dot {
+      position: absolute; top: 5px; right: 22px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--accent-clay); display: none;
+    }
+    .nav-dot.show { display: block; }
+
+    /* Bottom Sheets */
+    .sheet-backdrop {
+      position: absolute; inset: 0; background: rgba(18, 18, 16, 0.45);
+      backdrop-filter: blur(4px); z-index: 40; opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .bottom-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: var(--bg-card);
+      border-top-left-radius: 26px; border-top-right-radius: 26px;
+      border-top: 1px solid var(--border);
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+      max-height: 88%; overflow-y: auto;
+      box-shadow: var(--shadow-sheet);
+      transform: translateY(105%); transition: transform 0.38s var(--ease-sheet);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 38px; height: 4px; border-radius: 99px;
+      background: var(--border-strong); margin: 0 auto 15px;
+    }
+
+    .field { margin-bottom: 12px; text-align: right; }
+    .field label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 6px;
+    }
+    .field label small { color: var(--ink-tertiary); font-weight: 500; }
+
+    .text-input, .text-area {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--bg-canvas);
+      color: var(--ink-primary); font-family: inherit; font-size: 0.87rem; outline: none;
+    }
+    .text-input:focus, .text-area:focus { border-color: var(--ink-primary); }
+    .text-input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-canvas); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 14px; margin-bottom: 10px; cursor: pointer;
+    }
+    .switch-track {
+      width: 42px; height: 24px; border-radius: 99px;
+      background: var(--border-strong); position: relative; transition: background 0.25s; flex-shrink: 0;
+    }
+    .switch-track.on { background: var(--accent-forest); }
+    .switch-thumb {
+      position: absolute; top: 3px; right: 3px; width: 18px; height: 18px;
+      border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.25s var(--ease-out);
+    }
+    .switch-track.on .switch-thumb { transform: translateX(-18px); }
+
+    .seg-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg-canvas); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .seg-row.two-cols { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      padding: 8px 6px; border: none; border-radius: 9px; background: transparent;
+      color: var(--ink-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--bg-card); color: var(--ink-primary); box-shadow: var(--shadow-sm); }
+
+    .photo-picker {
+      border: 1px dashed var(--border-strong); border-radius: 13px; padding: 12px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      background: var(--bg-canvas); font-size: 0.8rem; color: var(--ink-secondary);
+    }
+    .photo-preview { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; display: none; }
+
+    .toast {
+      position: absolute; bottom: calc(82px + env(safe-area-inset-bottom));
+      left: 18px; right: 18px; z-index: 90;
+      background: var(--ink-primary); color: var(--bg-canvas);
+      padding: 12px 16px; border-radius: 14px; font-size: 0.82rem; font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      transform: translateY(30px); opacity: 0; pointer-events: none;
+      transition: all 0.3s var(--ease-out);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .empty-box { text-align: center; padding: 40px 18px; color: var(--ink-secondary); }
+    .empty-box h3 { color: var(--ink-primary); font-size: 1rem; margin: 12px 0 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+
+    <!-- LIVE REAL-TIME NOTIFICATION BANNER -->
+    <div class="live-banner" id="liveBanner" onclick="handleBannerClick()">
+      <div style="min-width:0;">
+        <div id="bannerTitle" style="font-size:0.83rem; font-weight:700; color:var(--ink-primary);"></div>
+        <div id="bannerBody" style="font-size:0.76rem; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;"></div>
+      </div>
+      <span class="tag-badge tag-specific" style="flex-shrink:0;">فتح</span>
+    </div>
+
+    <!-- GATE 1: SESSION LOADER -->
+    <div class="gate-screen visible" id="gateLoading">
+      <div class="gate-center" style="gap:16px;">
+        <div class="auth-mark" style="margin-bottom:4px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+          </svg>
+        </div>
+        <div class="spinner"></div>
+        <div style="font-size:0.82rem; color:var(--ink-secondary);">جاري التحقق من الجلسة...</div>
+      </div>
+    </div>
+
+    <!-- GATE 2: SIGN-IN SCREEN (NATIVE GOOGLE + EMAIL/PASSWORD) -->
+    <div class="gate-screen" id="gateAuth">
+      <div class="gate-center" style="justify-content:flex-start; padding-top:8px;">
+        <div class="auth-mark">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+          </svg>
+        </div>
+        <h1 class="auth-title">دائـرة</h1>
+        <p class="auth-sub">تبادل المنتجات والمهارات والخدمات بحرية تامة بدون نقود.</p>
+
+        <div class="auth-card">
+          <button class="google-btn" id="googleSignInBtn" onclick="signInWithGoogle()">
+            <svg width="19" height="19" viewBox="0 0 48 48">
+              <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+              <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+              <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+              <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+            </svg>
+            المتابعة بحساب Google
+          </button>
+
+          <div class="divider-or">أو بالبريد الإلكتروني</div>
+
+          <div class="seg-row two-cols" style="margin-bottom:12px;" id="authModeSeg">
+            <button type="button" class="seg-btn active" onclick="setAuthMode('login', this)">تسجيل دخول</button>
+            <button type="button" class="seg-btn" onclick="setAuthMode('register', this)">حساب جديد</button>
+          </div>
+
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" class="text-input" id="authEmail" dir="ltr" style="text-align:left;" placeholder="name@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" class="text-input" id="authPass" dir="ltr" style="text-align:left;" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitEmailAuth()">
+          </div>
+
+          <button class="btn btn-dark btn-full" id="emailAuthBtn" onclick="submitEmailAuth()">دخول</button>
+        </div>
+      </div>
+
+      <p style="text-align:center; font-size:0.72rem; color:var(--ink-tertiary); margin-top:14px;">
+        تُحفظ جلسة دخولك تلقائياً دون الحاجة للتسجيل كل مرة
+      </p>
+    </div>
+
+    <!-- GATE 3: ONE-TIME PHONE & CITY -->
+    <div class="gate-screen" id="gatePhone">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;">
+          <span class="tag-badge tag-specific">الخطوة الأخيرة • مرة واحدة</span>
+          <button class="btn btn-ghost" style="padding:6px 11px; font-size:0.74rem;" onclick="signOutUser()">تبديل الحساب</button>
+        </div>
+
+        <h1 class="auth-title" style="font-size:1.38rem;">أكمل بيانات التواصل</h1>
+        <p class="auth-sub" style="margin-bottom:20px; max-width:none;">
+          رقمك سري تماماً في الساحة العامة، ولا يظهر إلا للأشخاص الذين تفتح معهم غرفة اتفاق حقيقية.
+        </p>
+
+        <div class="field">
+          <label>الاسم الظاهر للناس</label>
+          <input type="text" class="text-input" id="onboardName" placeholder="اسمك الكامل">
+        </div>
+
+        <div class="field">
+          <label>رقم الهاتف (للاتصال والواتساب) <small>بالمفتاح الدولي</small></label>
+          <input type="tel" class="text-input" id="onboardPhone" dir="ltr" style="text-align:left;" placeholder="+249 91 234 5678">
+        </div>
+
+        <div class="field">
+          <label>المدينة / المنطقة <small>اختياري</small></label>
+          <input type="text" class="text-input" id="onboardCity" placeholder="مثال: الخرطوم، أم درمان، أو أونلاين">
+        </div>
+      </div>
+
+      <div>
+        <button class="btn btn-dark btn-full" id="savePhoneBtn" onclick="saveOnboardingProfile()">حفظ البيانات والدخول للتطبيق</button>
+      </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand-group">
+        <div class="logo-mark" onclick="switchView('feed')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">دائـرة</div>
+          <div class="brand-caption">تبادل حر — بدون نقود</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" title="الإشعارات" onclick="openNotificationsSheet()">
+          <span class="bell-count" id="bellCount">0</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+        </button>
+        <button class="icon-btn" title="تبديل المظهر" onclick="toggleTheme()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <button class="btn btn-dark" style="padding:8px 12px; border-radius:99px; font-size:0.77rem;" onclick="openComposer()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          اعرض
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEWPORT -->
+    <main class="viewport">
+
+      <!-- VIEW 1: LIVE FEED -->
+      <section class="view active" id="view-feed">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن أي منتج، مهارة، أو مدينة..." oninput="renderFeed()">
+        </div>
+
+        <div class="pills-bar" id="feedFilters">
+          <button class="pill active" onclick="setFilter('all', this)">الكل</button>
+          <button class="pill" onclick="setFilter('open', this)">مفتوح للعروض</button>
+          <button class="pill" onclick="setFilter('interested', this)">مهتم بها</button>
+          <button class="pill" onclick="setFilter('item', this)">منتجات</button>
+          <button class="pill" onclick="setFilter('skill', this)">مهارات وخدمات</button>
+          <button class="pill" onclick="setFilter('mine', this)">عروضي</button>
+        </div>
+
+        <div class="composer-trigger" onclick="openComposer()">
+          <div class="composer-left">
+            <div class="plus-circle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <div>
+              <div style="font-size:0.87rem; font-weight:700;">عندك حاجة ما محتاجها أو مهارة بتتقنها؟</div>
+              <div style="font-size:0.75rem; color:var(--ink-secondary);">انشرها الآن — وتقدر تخلي المقابل مفتوح للعروض</div>
+            </div>
+          </div>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink-tertiary)" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </div>
+
+        <div class="section-head">
+          <h2>الساحة الحرة</h2>
+          <span id="feedCount">0 عرض</span>
+        </div>
+
+        <div id="feedList"></div>
+      </section>
+
+      <!-- VIEW 2: SMART LOOPS -->
+      <section class="view" id="view-loops">
+        <div class="section-head">
+          <h2>الدوائر المتاحة لك</h2>
+          <button class="btn btn-ghost" style="padding:6px 11px; font-size:0.75rem;" onclick="recomputeLoops()">تحديث</button>
+        </div>
+        <div id="loopsList"></div>
+      </section>
+
+      <!-- VIEW 3: LIVE AGREEMENT ROOMS -->
+      <section class="view" id="view-room">
+        <div id="roomContainer"></div>
+      </section>
+
+      <!-- VIEW 4: PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="listing-card" style="padding:18px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px;">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="avatar" id="profileAvatar" style="width:50px; height:50px; font-size:1.15rem; background:var(--ink-primary); color:var(--bg-canvas);"></div>
+              <div style="min-width:0;">
+                <h2 id="profileName" style="font-size:1.02rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></h2>
+                <p id="profileMeta" style="font-size:0.75rem; color:var(--ink-secondary); margin-top:2px;"></p>
+              </div>
+            </div>
+            <button class="btn btn-ghost" style="padding:7px 11px; font-size:0.75rem;" onclick="openEditProfileSheet()">تعديل</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
+            <div style="background:var(--bg-canvas); padding:10px; border-radius:13px; border:1px solid var(--border);">
+              <div style="font-size:1.12rem; font-weight:700;" id="statMyItems">0</div>
+              <div style="font-size:0.7rem; color:var(--ink-secondary);">عروضك</div>
+            </div>
+            <div style="background:var(--bg-canvas); padding:10px; border-radius:13px; border:1px solid var(--border);">
+              <div style="font-size:1.12rem; font-weight:700; color:var(--accent-forest);" id="statDoneTrades">0</div>
+              <div style="font-size:0.7rem; color:var(--ink-secondary);">اتفاقات تمت</div>
+            </div>
+            <div style="background:var(--bg-canvas); padding:10px; border-radius:13px; border:1px solid var(--border);">
+              <div style="font-size:1.12rem; font-weight:700;" id="statActiveRooms">0</div>
+              <div style="font-size:0.7rem; color:var(--ink-secondary);">غرف نشطة</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button class="btn btn-ghost" style="flex:1; padding:10px; font-size:0.78rem;" onclick="enableBrowserNotifs()">تفعيل التنبيهات</button>
+            <button class="btn btn-danger" style="padding:10px 14px; font-size:0.78rem;" onclick="signOutUser()">خروج</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:16px;">
+          <h2>عروضي المنشورة</h2>
+          <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="openComposer()">+ إضافة عرض</button>
+        </div>
+        <div id="myItemsList"></div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-feed" onclick="switchView('feed')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+        الساحة
+      </button>
+      <button class="nav-btn" id="nav-loops" onclick="switchView('loops')">
+        <span class="nav-dot" id="dot-loops"></span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        الدوائر
+      </button>
+      <button class="nav-btn" id="nav-room" onclick="switchView('room')">
+        <span class="nav-dot" id="dot-room"></span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        الاتفاق
+      </button>
+      <button class="nav-btn" id="nav-profile" onclick="switchView('profile')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        ملفي
+      </button>
+    </nav>
+
+    <!-- BACKDROP -->
+    <div class="sheet-backdrop" id="backdrop" onclick="closeAllSheets()"></div>
+
+    <!-- SHEET 1: COMPOSER -->
+    <div class="bottom-sheet" id="composerSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3 style="font-size:1.03rem; font-weight:700;">نشر عرض جديد للمقايضة</h3>
+        <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label>النوع</label>
+        <div class="seg-row" id="typeSeg">
+          <button type="button" class="seg-btn active" onclick="setFormType('item', this)">منتج / جهاز</button>
+          <button type="button" class="seg-btn" onclick="setFormType('skill', this)">مهارة / خدمة</button>
+          <button type="button" class="seg-btn" onclick="setFormType('time', this)">تعليم / وقت</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>شنو عندك تقدّمه؟ <small>اكتب أي حاجة بحرية</small></label>
+        <input type="text" class="text-input" id="inputTitle" placeholder="مثال: ساعة يد، تصميم شعار، كتب، صيانة...">
+      </div>
+
+      <div class="field">
+        <label>تفاصيل إضافية <small>اختياري</small></label>
+        <textarea class="text-area" id="inputDesc" rows="2" placeholder="الحالة، المدة، أو طريقة التسليم..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>صورة توضيحية <small>اختياري</small></label>
+        <label class="photo-picker" for="inputPhoto">
+          <img id="photoPreview" class="photo-preview" alt="">
+          <svg id="photoIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span id="photoLabel">اضغط لاختيار صورة من جهازك</span>
+        </label>
+        <input type="file" id="inputPhoto" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
+      </div>
+
+      <div class="field">
+        <label>داير شنو في المقابل؟ <small>اختياري تماماً</small></label>
+        <div class="switch-row" onclick="toggleOpenOffers()">
+          <div>
+            <div style="font-size:0.84rem; font-weight:600;">مفتوح لأي عرض مناسب</div>
+            <div style="font-size:0.73rem; color:var(--ink-secondary);">استقبل اقتراحات الناس واختار الأنسب ليك</div>
+          </div>
+          <div class="switch-track on" id="openSwitch"><div class="switch-thumb"></div></div>
+        </div>
+        <input type="text" class="text-input" id="inputNeed" placeholder="أو اكتب حاجة محددة ببالك..." disabled>
+      </div>
+
+      <div class="field">
+        <label>مستوى القيمة التقريبي</label>
+        <div class="seg-row" id="tierSeg">
+          <button type="button" class="seg-btn" onclick="setFormTier('low', this)">بسيط</button>
+          <button type="button" class="seg-btn active" onclick="setFormTier('mid', this)">متوسط</button>
+          <button type="button" class="seg-btn" onclick="setFormTier('high', this)">عالي القيمة</button>
+        </div>
+      </div>
+
+      <button class="btn btn-dark btn-full" id="publishBtn" onclick="publishListing()">نشر في الساحة الحرة</button>
+    </div>
+
+    <!-- SHEET 2: PROPOSE TRADE -->
+    <div class="bottom-sheet" id="proposeSheet">
+      <div class="sheet-handle"></div>
+      <div id="proposeBody"></div>
+    </div>
+
+    <!-- SHEET 3: COMMENTS -->
+    <div class="bottom-sheet" id="commentsSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="min-width:0;">
+          <h3 style="font-size:1rem; font-weight:700;">الاستفسارات والتعليقات</h3>
+          <div id="commentsSubtitle" style="font-size:0.75rem; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        </div>
+        <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="commentsList" style="max-height:310px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div class="chat-input-row">
+        <input type="text" class="text-input" id="commentInput" placeholder="اسأل صاحب العرض أو استفسر هنا..." onkeydown="if(event.key==='Enter') postComment()">
+        <button class="btn btn-dark" onclick="postComment()">نشر</button>
+      </div>
+    </div>
+
+    <!-- SHEET 4: NOTIFICATIONS -->
+    <div class="bottom-sheet" id="notifsSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:1.02rem; font-weight:700;">الإشعارات الفورية</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.73rem;" onclick="markAllNotifsRead()">قراءة الكل</button>
+          <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="notifsList" style="max-height:380px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- SHEET 5: EDIT PROFILE -->
+    <div class="bottom-sheet" id="editProfileSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3 style="font-size:1.03rem; font-weight:700;">تحديث بيانات التواصل</h3>
+        <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="field"><label>الاسم</label><input type="text" class="text-input" id="editName"></div>
+      <div class="field"><label>رقم الهاتف (للتواصل والواتساب)</label><input type="tel" class="text-input" id="editPhone" dir="ltr" style="text-align:left;"></div>
+      <div class="field"><label>المدينة</label><input type="text" class="text-input" id="editCity"></div>
+      <button class="btn btn-dark btn-full" onclick="saveEditedProfile()">حفظ التعديلات</button>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"><span id="toastText"></span></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      signInWithCredential,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      getRedirectResult,
+      setPersistence,
+      browserLocalPersistence,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      arrayUnion,
+      arrayRemove,
+      increment,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // FIREBASE LIVE CONFIGURATION (LOOP PROJECT)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBrcOD17i4_fRoz958cboXlhlQFBNxErck",
+      authDomain: "loop-66f9b.firebaseapp.com",
+      projectId: "loop-66f9b",
+      storageBucket: "loop-66f9b.firebasestorage.app",
+      messagingSenderId: "620571097880",
+      appId: "1:620571097880:web:6d37ef1438f065fde5fc6d",
+      measurementId: "G-TRX020W4NQ"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    const isNativeCapacitor = () => Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+    // =========================================================================
+    // LIVE STATE (ZERO DUMMY DATA)
+    // =========================================================================
+    let authMode = "login";
+    let currentUser = null;
+    let userProfile = null;
+    let listings = [];
+    let rooms = [];
+    let notifications = [];
+    let activeRoomId = null;
+    let activeRoomMessages = [];
+    let activeCommentsListingId = null;
+    let activeComments = [];
+    let discoveredLoops = [];
+    let currentFilter = "all";
+    let formState = { type: "item", tier: "mid", openToOffers: true, photoData: "" };
+    let bannerNotif = null;
+    let notifReady = false;
+    let seenNotifIds = new Set();
+
+    let unsubListings = null;
+    let unsubRooms = null;
+    let unsubMessages = null;
+    let unsubComments = null;
+    let unsubNotifs = null;
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function showGate(gateId) {
+      ["gateLoading", "gateAuth", "gatePhone"].forEach(id => {
+        document.getElementById(id).classList.toggle("visible", id === gateId);
+      });
+    }
+
+    function hideAllGates() {
+      ["gateLoading", "gateAuth", "gatePhone"].forEach(id => {
+        document.getElementById(id).classList.remove("visible");
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    function playPingSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.11);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+      } catch (e) {}
+    }
+
+    function showLiveBanner(notif) {
+      bannerNotif = notif;
+      document.getElementById("bannerTitle").textContent = notif.title || "إشعار جديد";
+      document.getElementById("bannerBody").textContent = notif.body || "";
+      const b = document.getElementById("liveBanner");
+      b.classList.add("show");
+      playPingSound();
+
+      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+        try { new Notification(notif.title || "دائرة", { body: notif.body || "" }); } catch (e) {}
+      }
+
+      clearTimeout(window._bannerTimer);
+      window._bannerTimer = setTimeout(() => b.classList.remove("show"), 5200);
+    }
+
+    function enableBrowserNotifs() {
+      if (!("Notification" in window)) {
+        showToast("التنبيهات داخل التطبيق مفعلة تلقائياً");
+        return;
+      }
+      Notification.requestPermission().then(res => {
+        if (res === "granted") showToast("تم تفعيل التنبيهات الفورية");
+        else showToast("التنبيهات الداخلية مفعلة أثناء فتح التطبيق");
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normAr(text) {
+      return (text || "")
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "")
+        .trim();
+    }
+
+    function scoreTextMatch(a, b) {
+      const na = normAr(a), nb = normAr(b);
+      if (!na || !nb) return 0;
+      const wa = na.split(/\s+/).filter(w => w.length > 2);
+      const wb = nb.split(/\s+/).filter(w => w.length > 2);
+      let hits = 0;
+      wa.forEach(x => { if (wb.some(y => y.includes(x) || x.includes(y))) hits++; });
+      return hits;
+    }
+
+    function timeAgo(ms) {
+      if (!ms) return "الآن";
+      const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diff < 60) return "الآن";
+      if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د`;
+      if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س`;
+      return `منذ ${Math.floor(diff / 86400)} ي`;
+    }
+
+    function cleanDigits(phone) { return String(phone || "").replace(/[^\d]/g, ""); }
+    function typeLabel(t) { return t === "item" ? "منتج" : (t === "skill" ? "مهارة" : "تعليم ووقت"); }
+    function tierLabel(t) { return t === "low" ? "قيمة بسيطة" : (t === "high" ? "قيمة عالية" : "قيمة متوسطة"); }
+
+    function compressImage(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendNotification(toUid, type, title, body, targetId) {
+      if (!currentUser || !toUid || toUid === currentUser.uid) return;
+      try {
+        await addDoc(collection(db, "notifications"), {
+          toUid,
+          fromUid: currentUser.uid,
+          fromName: userProfile ? userProfile.name : "مستخدم",
+          type,
+          title,
+          body,
+          targetId: targetId || "",
+          read: false,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // AUTHENTICATION (NATIVE ANDROID GOOGLE + EMAIL/PASSWORD + PERSISTENT SESSION)
+    // =========================================================================
+    function setAuthMode(mode, btn) {
+      authMode = mode;
+      document.querySelectorAll("#authModeSeg .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("emailAuthBtn").textContent = mode === "login" ? "دخول" : "إنشاء حساب جديد";
+    }
+
+    async function bootAuth() {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        if (!isNativeCapacitor()) {
+          await getRedirectResult(auth).catch(() => {});
+        }
+      } catch (e) {}
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          cleanupListeners();
+          currentUser = null;
+          userProfile = null;
+          localStorage.removeItem("daira_cached_profile");
+          showGate("gateAuth");
+          return;
+        }
+
+        currentUser = user;
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists() && snap.data().phone) {
+            userProfile = snap.data();
+            localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
+            enterMainApp();
+          } else {
+            document.getElementById("onboardName").value = user.displayName || "";
+            document.getElementById("onboardPhone").value = "";
+            document.getElementById("onboardCity").value = "";
+            showGate("gatePhone");
+          }
+        } catch (err) {
+          const cached = localStorage.getItem("daira_cached_profile");
+          if (cached) {
+            userProfile = JSON.parse(cached);
+            enterMainApp();
+          } else {
+            showToast("تأكد من تفعيل Firestore ونشر قواعد الأمان");
+            showGate("gateAuth");
+          }
+        }
+      });
+    }
+
+    async function signInWithGoogle() {
+      const btn = document.getElementById("googleSignInBtn");
+      btn.disabled = true;
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+
+        // Native Android APK path via @capacitor-firebase/authentication
+        if (isNativeCapacitor() && window.Capacitor?.Plugins?.FirebaseAuthentication) {
+          const nativeRes = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+          const idToken = nativeRes?.credential?.idToken;
+          if (!idToken) {
+            throw new Error("أضف google-services.json و SHA-1 في Firebase أو سجّل بالبريد الإلكتروني");
+          }
+          const cred = GoogleAuthProvider.credential(idToken);
+          await signInWithCredential(auth, cred);
+          return;
+        }
+
+        // Standard Web Browser path
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        const msg = err?.message || err?.code || "";
+        if (!isNativeCapacitor() && (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request")) {
+          await signInWithRedirect(auth, googleProvider);
+        } else if (err.code !== "auth/popup-closed-by-user" && !msg.includes("canceled")) {
+          showToast(isNativeCapacitor()
+            ? "لتفعيل دخول Google في APK: أضف google-services.json و SHA-1 (أو استخدم البريد أدناه)"
+            : "خطأ دخول: " + msg);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitEmailAuth() {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value;
+      if (!email || !email.includes("@")) {
+        showToast("أدخل بريداً إلكترونياً صحيحاً");
+        return;
+      }
+      if (pass.length < 6) {
+        showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+        return;
+      }
+
+      const btn = document.getElementById("emailAuthBtn");
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        if (authMode === "register") {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        const map = {
+          "auth/email-already-in-use": "هذا البريد مسجل مسبقاً — اختر تسجيل دخول",
+          "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة",
+          "auth/user-not-found": "لا يوجد حساب بهذا البريد — اختر حساب جديد",
+          "auth/wrong-password": "كلمة المرور غير صحيحة",
+          "auth/operation-not-allowed": "فعّل خيار Email/Password في Firebase Console"
+        };
+        showToast(map[err.code] || ("خطأ: " + (err.code || err.message)));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    }
+
+    async function saveOnboardingProfile() {
+      if (!currentUser) return;
+      const name = document.getElementById("onboardName").value.trim() || currentUser.displayName || "مستخدم";
+      const phone = document.getElementById("onboardPhone").value.trim();
+      const city = document.getElementById("onboardCity").value.trim() || "غير محدد";
+
+      if (cleanDigits(phone).length < 8) {
+        showToast("أدخل رقم هاتف صحيح للتواصل (8 أرقام على الأقل)");
+        return;
+      }
+
+      const btn = document.getElementById("savePhoneBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        const profileData = {
+          uid: currentUser.uid,
+          name,
+          email: currentUser.email || "",
+          photoURL: currentUser.photoURL || "",
+          phone,
+          city,
+          updatedAtMs: Date.now()
+        };
+
+        await setDoc(doc(db, "users", currentUser.uid), {
+          ...profileData,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+
+        userProfile = profileData;
+        localStorage.setItem("daira_cached_profile", JSON.stringify(profileData));
+        enterMainApp();
+        showToast("تم حفظ حسابك بنجاح!");
+      } catch (err) {
+        showToast("تعذر الحفظ — تأكد من نشر قواعد Firestore");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ البيانات والدخول للتطبيق";
+      }
+    }
+
+    async function signOutUser() {
+      cleanupListeners();
+      try {
+        if (isNativeCapacitor() && window.Capacitor?.Plugins?.FirebaseAuthentication) {
+          await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+        }
+      } catch (e) {}
+      await signOut(auth);
+      showToast("تم تسجيل الخروج");
+    }
+
+    // =========================================================================
+    // REAL-TIME FIRESTORE SYNC
+    // =========================================================================
+    function enterMainApp() {
+      hideAllGates();
+      renderProfileHeader();
+      startRealtimeSync();
+    }
+
+    function cleanupListeners() {
+      if (unsubListings) { unsubListings(); unsubListings = null; }
+      if (unsubRooms) { unsubRooms(); unsubRooms = null; }
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+      if (unsubComments) { unsubComments(); unsubComments = null; }
+      if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
+      listings = [];
+      rooms = [];
+      notifications = [];
+      activeRoomId = null;
+      activeRoomMessages = [];
+      activeCommentsListingId = null;
+      activeComments = [];
+      notifReady = false;
+      seenNotifIds = new Set();
+    }
+
+    function startRealtimeSync() {
+      cleanupListeners();
+
+      const qListings = query(collection(db, "listings"), where("status", "==", "active"));
+      unsubListings = onSnapshot(qListings, (snap) => {
+        listings = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        renderFeed();
+        renderProfile();
+        buildDynamicLoops();
+      });
+
+      const qRooms = query(collection(db, "rooms"), where("participantIds", "array-contains", currentUser.uid));
+      unsubRooms = onSnapshot(qRooms, (snap) => {
+        rooms = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        const activeCount = rooms.filter(r => r.status !== "completed").length;
+        document.getElementById("dot-room").classList.toggle(
+          "show",
+          activeCount > 0 && !document.getElementById("view-room").classList.contains("active")
+        );
+        renderRoom();
+        renderProfile();
+      });
+
+      const qNotifs = query(collection(db, "notifications"), where("toUid", "==", currentUser.uid));
+      unsubNotifs = onSnapshot(qNotifs, (snap) => {
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+        if (!notifReady) {
+          list.forEach(n => seenNotifIds.add(n.id));
+          notifReady = true;
+        } else {
+          list.forEach(n => {
+            if (!seenNotifIds.has(n.id)) {
+              seenNotifIds.add(n.id);
+              const alreadyInRoom = n.type === "message"
+                && activeRoomId === n.targetId
+                && document.getElementById("view-room").classList.contains("active");
+              if (!alreadyInRoom && !n.read) showLiveBanner(n);
+            }
+          });
+        }
+        notifications = list;
+        updateBellBadge();
+        renderNotificationsList();
+      });
+    }
+
+    function updateBellBadge() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById("bellCount");
+      badge.textContent = unread > 9 ? "9+" : String(unread);
+      badge.classList.toggle("show", unread > 0);
+    }
+
+    // =========================================================================
+    // SMART LOOP ENGINE
+    // =========================================================================
+    function buildDynamicLoops() {
+      if (!currentUser) return;
+      const myItems = listings.filter(l => l.ownerId === currentUser.uid);
+      const others = listings.filter(l => l.ownerId !== currentUser.uid);
+      const results = [];
+
+      const uniqueOwnerOthers = [];
+      const seenOwners = new Set();
+      others.forEach(item => {
+        if (!seenOwners.has(item.ownerId)) {
+          seenOwners.add(item.ownerId);
+          uniqueOwnerOthers.push(item);
+        }
+      });
+
+      if (myItems.length > 0 && uniqueOwnerOthers.length >= 2) {
+        myItems.forEach(my => {
+          if (!my.openToOffers && my.need && my.need.trim()) {
+            const bestProvider = [...uniqueOwnerOthers].sort((a, b) => {
+              const sa = scoreTextMatch(my.need, a.title + " " + a.desc) * 3 + (a.tier === my.tier ? 1 : 0);
+              const sb = scoreTextMatch(my.need, b.title + " " + b.desc) * 3 + (b.tier === my.tier ? 1 : 0);
+              return sb - sa;
+            })[0];
+
+            const bridge = uniqueOwnerOthers.find(o => o.ownerId !== bestProvider.ownerId && o.openToOffers)
+              || uniqueOwnerOthers.find(o => o.ownerId !== bestProvider.ownerId);
+
+            if (bestProvider && bridge) {
+              const isExact = scoreTextMatch(my.need, bestProvider.title + " " + bestProvider.desc) > 0;
+              results.push({
+                id: "loop_" + my.id,
+                kind: isExact ? "exact" : "suggested",
+                label: isExact ? "مطابقة حقيقية لطلبك" : "دائرة مقترحة بنفس الفئة",
+                subtitle: isExact
+                  ? `مسار حقيقي يوصلك إلى «${bestProvider.title}» عبر ${bridge.ownerName}`
+                  : `أقرب مسار متاح حالياً في الساحة لقيمة عرضك`,
+                nodes: [
+                  { uid: currentUser.uid, name: userProfile.name, offer: my.title, isMe: true },
+                  { uid: bridge.ownerId, name: bridge.ownerName, offer: bridge.title, isMe: false, openBridge: bridge.openToOffers },
+                  { uid: bestProvider.ownerId, name: bestProvider.ownerName, offer: bestProvider.title, isMe: false }
+                ]
+              });
+            }
+          } else {
+            const sameTier = uniqueOwnerOthers.filter(o => o.tier === my.tier);
+            const pool = sameTier.length >= 2 ? sameTier : uniqueOwnerOthers;
+            const p1 = pool[0], p2 = pool[1];
+            if (p1 && p2) {
+              results.push({
+                id: "open_" + my.id,
+                kind: "flexible",
+                label: "دائرة مرنة لعرضك المفتوح",
+                subtitle: `عرضك «${my.title}» مفتوح للعروض — يمكنك الدخول في هذه الدائرة واستلام عرض ${p2.ownerName}`,
+                nodes: [
+                  { uid: currentUser.uid, name: userProfile.name, offer: my.title, isMe: true },
+                  { uid: p1.ownerId, name: p1.ownerName, offer: p1.title, isMe: false, openBridge: p1.openToOffers },
+                  { uid: p2.ownerId, name: p2.ownerName, offer: p2.title, isMe: false }
+                ]
+              });
+            }
+          }
+        });
+      }
+
+      discoveredLoops = results;
+      document.getElementById("dot-loops").classList.toggle(
+        "show",
+        results.length > 0 && !document.getElementById("view-loops").classList.contains("active")
+      );
+      renderLoops();
+    }
+
+    // =========================================================================
+    // RENDER VIEWS
+    // =========================================================================
+    function renderFeed() {
+      const q = normAr(document.getElementById("searchInput").value);
+      const filtered = listings.filter(item => {
+        const isMine = currentUser && item.ownerId === currentUser.uid;
+        const interestedList = Array.isArray(item.interestedIds) ? item.interestedIds : [];
+        const isInterested = currentUser && interestedList.includes(currentUser.uid);
+
+        if (currentFilter === "open" && !item.openToOffers) return false;
+        if (currentFilter === "interested" && !isInterested) return false;
+        if (currentFilter === "item" && item.type !== "item") return false;
+        if (currentFilter === "skill" && item.type !== "skill" && item.type !== "time") return false;
+        if (currentFilter === "mine" && !isMine) return false;
+        if (q) {
+          const hay = normAr(item.title + " " + item.desc + " " + item.need + " " + item.ownerName + " " + item.city);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("feedCount").textContent = `${filtered.length} عرض`;
+      const container = document.getElementById("feedList");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+            <h3>لا توجد عروض مطابقة حالياً</h3>
+            <p style="font-size:0.82rem; margin-bottom:16px;">انشر عرضك الحقيقي الآن لتبدأ الساحة بالحركة.</p>
+            <button class="btn btn-dark" onclick="openComposer()">أضف عرضك الآن</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isMine = currentUser && item.ownerId === currentUser.uid;
+        const interestedIds = Array.isArray(item.interestedIds) ? item.interestedIds : [];
+        const isInterested = currentUser && interestedIds.includes(currentUser.uid);
+        const commentsCount = item.commentsCount || 0;
+
+        return `
+          <article class="listing-card">
+            <div class="card-top">
+              <div class="author-meta">
+                <div class="avatar">${escapeHtml((item.ownerName || "م")[0])}</div>
+                <div>
+                  <div class="author-name">${escapeHtml(item.ownerName)} ${isMine ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}</div>
+                  <div class="author-sub">${escapeHtml(item.city || "غير محدد")} • ${timeAgo(item.createdAtMs)} • ${tierLabel(item.tier)}</div>
+                </div>
+              </div>
+              <span class="tag-badge ${item.openToOffers ? 'tag-open' : 'tag-specific'}">
+                ${item.openToOffers ? 'مفتوح للعروض' : 'يبحث عن محدد'}
+              </span>
+            </div>
+
+            ${item.photo ? `<img src="${item.photo}" class="listing-thumb" alt="">` : ''}
+
+            <h3 class="listing-title">${escapeHtml(item.title)}</h3>
+            ${item.desc ? `<p class="listing-desc">${escapeHtml(item.desc)}</p>` : ''}
+
+            <div class="need-strip">
+              <div>
+                <span class="need-label">المقابل المطلوب</span>
+                <span class="need-val">${item.openToOffers ? 'غير محدد — مفتوح لأي عرض مناسب' : escapeHtml(item.need)}</span>
+              </div>
+              <span class="tag-badge tag-neutral">${typeLabel(item.type)}</span>
+            </div>
+
+            <div class="card-footer">
+              <div class="social-actions">
+                <button class="engage-btn ${isInterested ? 'interested-on' : ''}" onclick="toggleInterested('${item.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${isInterested ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                  </svg>
+                  مهتم ${interestedIds.length > 0 ? `(${interestedIds.length})` : ''}
+                </button>
+
+                <button class="engage-btn" onclick="openCommentsSheet('${item.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                  </svg>
+                  استفسار ${commentsCount > 0 ? `(${commentsCount})` : ''}
+                </button>
+              </div>
+
+              ${isMine
+                ? `<button class="btn btn-ghost" style="padding:7px 11px; font-size:0.75rem; color:var(--accent-clay);" onclick="deleteMyItem('${item.id}')">حذف</button>`
+                : `<button class="btn btn-dark" style="padding:7px 13px; font-size:0.77rem;" onclick="openProposeSheet('${item.id}')">قايض</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderLoops() {
+      const container = document.getElementById("loopsList");
+
+      if (!discoveredLoops.length) {
+        const myCount = listings.filter(l => currentUser && l.ownerId === currentUser.uid).length;
+        const msg = myCount === 0
+          ? "أضف أول عرض ليك في الساحة عشان يبدأ محرك الدوائر في البحث عن مسارات حقيقية."
+          : "عرضك منشور وجاهز! أول ما يضيف مستخدمون آخرون عروضهم، حتظهر الدوائر المترابطة هنا تلقائياً.";
+
+        container.innerHTML = `
+          <div class="empty-box">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <h3>لا توجد دوائر مكتملة بعد</h3>
+            <p style="font-size:0.82rem; line-height:1.6; margin-bottom:16px;">${msg}</p>
+            ${myCount === 0 ? `<button class="btn btn-dark" onclick="openComposer()">أضف عرضك الأول</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = discoveredLoops.map(loop => {
+        const nodes = loop.nodes;
+        const cx = 155, cy = 112, r = 74;
+        const pts = nodes.map((_, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI / nodes.length);
+          return { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+        });
+
+        let edgesSvg = "";
+        for (let i = 0; i < nodes.length; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % nodes.length];
+          const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+          const qx = mx + (mx - cx) * 0.28, qy = my + (my - cy) * 0.28;
+          edgesSvg += `
+            <path d="M ${p1.x} ${p1.y} Q ${qx} ${qy} ${p2.x} ${p2.y}" fill="none" stroke="var(--border-strong)" stroke-width="2"/>
+            <path class="flow-line" d="M ${p1.x} ${p1.y} Q ${qx} ${qy} ${p2.x} ${p2.y}" fill="none" stroke="${nodes[i].isMe ? 'var(--accent-forest)' : 'var(--accent-clay)'}" stroke-width="2"/>
+          `;
+        }
+
+        const nodesSvg = nodes.map((n, i) => `
+          <g>
+            <circle cx="${pts[i].x}" cy="${pts[i].y}" r="${n.isMe ? 24 : 20}" fill="var(--bg-card)" stroke="${n.isMe ? 'var(--accent-forest)' : 'var(--ink-primary)'}" stroke-width="${n.isMe ? 2.5 : 1.5}"/>
+            <text x="${pts[i].x}" y="${pts[i].y + 4}" text-anchor="middle" fill="var(--ink-primary)" font-family="IBM Plex Sans Arabic" font-size="10.5" font-weight="700">${escapeHtml(n.isMe ? "أنت" : n.name.split(" ")[0])}</text>
+          </g>
+        `).join("");
+
+        const stepsHtml = nodes.map((n, i) => {
+          const next = nodes[(i + 1) % nodes.length];
+          return `
+            <div class="step-item">
+              <div class="step-index ${n.isMe ? 'me' : ''}">${i + 1}</div>
+              <div style="flex:1;">
+                <div style="font-size:0.83rem; font-weight:700;">
+                  ${escapeHtml(n.isMe ? "أنت" : n.name)} <span style="color:var(--ink-tertiary); font-weight:500;">← يسلّم لـ</span> ${escapeHtml(next.isMe ? "أنت" : next.name)}
+                </div>
+                <div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:2px;">
+                  ${escapeHtml(n.offer)}
+                  ${n.openBridge ? '<span style="color:var(--accent-clay); font-weight:600;"> • نقطة مرنة</span>' : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="loop-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="tag-badge ${loop.kind === 'flexible' ? 'tag-open' : 'tag-specific'}">${loop.label}</span>
+              <span style="font-size:0.73rem; color:var(--ink-secondary);">${nodes.length} أطراف • 0 جنيه</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--ink-secondary); margin-top:8px; line-height:1.5;">${escapeHtml(loop.subtitle)}</p>
+
+            <div class="loop-svg-box">
+              <svg width="310" height="224" viewBox="0 0 310 224">
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--ink-tertiary)" font-family="IBM Plex Sans Arabic" font-size="11" font-weight="600">تبادل مغلق</text>
+                ${edgesSvg}
+                ${nodesSvg}
+              </svg>
+            </div>
+
+            <div style="margin-bottom:14px;">${stepsHtml}</div>
+            <button class="btn btn-forest btn-full" onclick="startRoomFromLoop('${loop.id}')">فتح غرفة اتفاق حقيقية للدائرة</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRoom() {
+      const container = document.getElementById("roomContainer");
+
+      if (!activeRoomId) {
+        if (rooms.length === 0) {
+          container.innerHTML = `
+            <div class="empty-box">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <h3>لا توجد غرف اتفاق حالياً</h3>
+              <p style="font-size:0.82rem; margin-bottom:16px;">اضغط «قايض» على أي عرض في الساحة لتفتح غرفة محادثة فورية واتفاق آمن.</p>
+              <button class="btn btn-dark" onclick="switchView('feed')">تصفح الساحة</button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="section-head">
+            <h2>غرف الاتفاق والرسائل</h2>
+            <span>${rooms.length} غرفة</span>
+          </div>
+          ${rooms.map(r => {
+            const total = (r.participants || []).length;
+            const done = Object.values(r.confirmations || {}).filter(Boolean).length;
+            const isComp = r.status === "completed";
+            return `
+              <div class="listing-card" style="cursor:pointer;" onclick="openRoomById('${r.id}')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                  <strong style="font-size:0.9rem;">${escapeHtml(r.title)}</strong>
+                  <span class="tag-badge ${isComp ? 'tag-specific' : 'tag-open'}" style="flex-shrink:0;">${isComp ? 'مكتمل' : `${done}/${total} مؤكد`}</span>
+                </div>
+                <div style="font-size:0.77rem; color:var(--ink-secondary);">
+                  ${(r.participants || []).map(p => escapeHtml(p.name)).join(" • ")}
+                </div>
+                ${r.lastMessage ? `<div style="font-size:0.78rem; color:var(--ink-primary); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.lastMessage)}</div>` : ''}
+                <div style="font-size:0.71rem; color:var(--ink-tertiary); margin-top:5px;">آخر نشاط ${timeAgo(r.updatedAtMs)}</div>
+              </div>
+            `;
+          }).join("")}
+        `;
+        return;
+      }
+
+      const room = rooms.find(r => r.id === activeRoomId);
+      if (!room) {
+        activeRoomId = null;
+        renderRoom();
+        return;
+      }
+
+      const conf = room.confirmations || {};
+      const total = room.participants.length;
+      const done = room.participants.filter(p => conf[p.uid]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const isComplete = room.status === "completed" || done === total;
+      const iConfirmed = Boolean(conf[currentUser.uid]);
+
+      const membersHtml = room.participants.map((p, i) => {
+        const isMe = p.uid === currentUser.uid;
+        const confirmed = Boolean(conf[p.uid]);
+        const digits = cleanDigits(p.phone);
+        return `
+          <div class="step-item">
+            <div class="step-index ${confirmed ? 'me' : ''}">${confirmed ? '✓' : (i + 1)}</div>
+            <div style="flex:1;">
+              <div style="font-size:0.84rem; font-weight:700;">
+                ${escapeHtml(p.name)} ${isMe ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}
+              </div>
+              <div style="font-size:0.77rem; color:var(--ink-secondary);">${escapeHtml(p.offer)}</div>
+              ${!isMe && p.phone ? `
+                <div class="contact-chips">
+                  <a class="contact-link contact-wa" href="https://wa.me/${digits}" target="_blank" rel="noopener">واتساب</a>
+                  <a class="contact-link contact-tel" href="tel:${escapeHtml(p.phone)}">${escapeHtml(p.phone)}</a>
+                </div>
+              ` : ''}
+            </div>
+            <span class="tag-badge ${confirmed ? 'tag-specific' : 'tag-neutral'}">
+              ${confirmed ? 'تم التأكيد' : 'بالانتظار'}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const msgsHtml = activeRoomMessages.length
+        ? activeRoomMessages.map(m => {
+            const mine = m.senderId === currentUser.uid;
+            return `
+              <div class="msg ${mine ? 'mine' : 'other'}">
+                ${!mine ? `<span class="msg-sender">${escapeHtml(m.senderName)}</span>` : ''}
+                ${escapeHtml(m.text)}
+              </div>
+            `;
+          }).join("")
+        : `<div style="text-align:center; font-size:0.78rem; color:var(--ink-tertiary); margin:auto;">ابدأ المحادثة الفورية للاتفاق على موعد التسليم</div>`;
+
+      container.innerHTML = `
+        <div style="margin-bottom:10px;">
+          <button class="btn btn-ghost" style="padding:7px 12px; font-size:0.78rem;" onclick="backToRoomsList()">→ الرجوع لكل الغرف</button>
+        </div>
+
+        <div class="loop-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 style="font-size:0.98rem; font-weight:700;">${escapeHtml(room.title)}</h2>
+              <span style="font-size:0.74rem; color:var(--ink-secondary);">التأكيد الجماعي (${done} من ${total})</span>
+            </div>
+            <span class="tag-badge ${isComplete ? 'tag-specific' : 'tag-open'}">${isComplete ? 'مكتمل' : 'قيد التنفيذ'}</span>
+          </div>
+
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
+          <div style="margin-bottom:14px;">${membersHtml}</div>
+
+          ${isComplete
+            ? `<div style="background:var(--accent-forest-soft); color:var(--accent-forest); padding:12px; border-radius:14px; text-align:center; font-size:0.83rem; font-weight:600;">اكتمل تأكيد جميع الأطراف بنجاح بدون أي نقود.</div>`
+            : `<button class="btn btn-forest btn-full" onclick="confirmMyPart()" ${iConfirmed ? 'disabled' : ''}>
+                ${iConfirmed ? 'تم تأكيد دورك — بانتظار الطرف الآخر' : 'أكّد إتمام التسليم من طرفي'}
+               </button>`
+          }
+
+          <div class="chat-box" id="roomChatBox">${msgsHtml}</div>
+          <div class="chat-input-row">
+            <input type="text" class="text-input" id="chatInput" placeholder="اكتب رسالة فورية..." onkeydown="if(event.key==='Enter') sendRoomMsg()">
+            <button class="btn btn-dark" onclick="sendRoomMsg()">إرسال</button>
+          </div>
+        </div>
+      `;
+
+      const box = document.getElementById("roomChatBox");
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderCommentsList() {
+      const box = document.getElementById("commentsList");
+      const listing = listings.find(l => l.id === activeCommentsListingId);
+
+      if (!activeComments.length) {
+        box.innerHTML = `<div class="empty-box" style="padding:28px 10px;"><p style="font-size:0.82rem;">لا توجد استفسارات بعد — اسأل صاحب العرض عن أي تفصيل.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = activeComments.map(c => {
+        const isOwner = listing && c.authorId === listing.ownerId;
+        return `
+          <div class="comment-item">
+            <div class="comment-head">
+              <div>
+                <strong>${escapeHtml(c.authorName)}</strong>
+                ${isOwner ? '<span class="tag-badge tag-specific" style="padding:2px 7px; font-size:0.66rem; margin-right:4px;">صاحب العرض</span>' : ''}
+              </div>
+              <span style="color:var(--ink-tertiary); font-size:0.7rem;">${timeAgo(c.createdAtMs)}</span>
+            </div>
+            <div class="comment-body">${escapeHtml(c.text)}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderNotificationsList() {
+      const box = document.getElementById("notifsList");
+      if (!notifications.length) {
+        box.innerHTML = `<div class="empty-box" style="padding:32px 10px;"><p style="font-size:0.82rem;">لا توجد إشعارات بعد.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = notifications.map(n => `
+        <div class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotificationTarget('${n.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; gap:8px;">
+            <strong style="font-size:0.83rem;">${escapeHtml(n.title)}</strong>
+            <span style="font-size:0.7rem; color:var(--ink-tertiary); flex-shrink:0;">${timeAgo(n.createdAtMs)}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--ink-secondary); line-height:1.45;">${escapeHtml(n.body)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderProfileHeader() {
+      if (!userProfile) return;
+      const av = document.getElementById("profileAvatar");
+      if (userProfile.photoURL) av.innerHTML = `<img src="${escapeHtml(userProfile.photoURL)}" alt="">`;
+      else av.textContent = (userProfile.name || "أ")[0];
+      document.getElementById("profileName").textContent = userProfile.name;
+      document.getElementById("profileMeta").textContent = `${userProfile.city || "غير محدد"} • ${userProfile.phone}`;
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      renderProfileHeader();
+      const mine = listings.filter(l => l.ownerId === currentUser.uid);
+      const doneRooms = rooms.filter(r => r.status === "completed").length;
+      const activeRooms = rooms.filter(r => r.status !== "completed").length;
+
+      document.getElementById("statMyItems").textContent = mine.length;
+      document.getElementById("statDoneTrades").textContent = doneRooms;
+      document.getElementById("statActiveRooms").textContent = activeRooms;
+
+      const list = document.getElementById("myItemsList");
+      if (!mine.length) {
+        list.innerHTML = `<div class="empty-box" style="padding:26px 12px;"><p style="font-size:0.83rem;">لم تنشر أي عروض بعد.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = mine.map(item => `
+        <div class="listing-card" style="padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <div style="font-size:0.9rem; font-weight:700;">${escapeHtml(item.title)}</div>
+              <div style="font-size:0.75rem; color:var(--ink-secondary); margin-top:3px;">
+                ${(item.interestedIds || []).length} مهتم • ${item.commentsCount || 0} استفسار
+              </div>
+            </div>
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.74rem; color:var(--accent-clay);" onclick="deleteMyItem('${item.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // INTERACTIONS
+    // =========================================================================
+    async function toggleInterested(listingId) {
+      const item = listings.find(l => l.id === listingId);
+      if (!item || !currentUser) return;
+      const list = Array.isArray(item.interestedIds) ? item.interestedIds : [];
+      const already = list.includes(currentUser.uid);
+
+      try {
+        await updateDoc(doc(db, "listings", listingId), {
+          interestedIds: already ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+        });
+        if (!already) {
+          showToast("تمت إضافته لقائمة «مهتم بها»");
+          if (item.ownerId !== currentUser.uid) {
+            sendNotification(item.ownerId, "interest", `${userProfile.name} مهتم بعرضك`, `أبدى اهتمامه بـ «${item.title}»`, listingId);
+          }
+        }
+      } catch (err) {
+        showToast("تعذر تحديث الاهتمام — تأكد من قواعد Firestore");
+      }
+    }
+
+    function openCommentsSheet(listingId) {
+      const item = listings.find(l => l.id === listingId);
+      if (!item) return;
+
+      activeCommentsListingId = listingId;
+      activeComments = [];
+      document.getElementById("commentsSubtitle").textContent = item.title;
+      document.getElementById("commentsList").innerHTML = `<div style="text-align:center; padding:24px;"><div class="spinner" style="margin:auto;"></div></div>`;
+
+      if (unsubComments) { unsubComments(); unsubComments = null; }
+      const qComments = query(collection(db, "listings", listingId, "comments"), orderBy("createdAtMs", "asc"));
+      unsubComments = onSnapshot(qComments, (snap) => {
+        activeComments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCommentsList();
+      });
+
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("commentsSheet").classList.add("open");
+    }
+
+    async function postComment() {
+      const inp = document.getElementById("commentInput");
+      const text = inp.value.trim();
+      if (!text || !activeCommentsListingId || !currentUser) return;
+
+      const listing = listings.find(l => l.id === activeCommentsListingId);
+      inp.value = "";
+
+      try {
+        await addDoc(collection(db, "listings", activeCommentsListingId, "comments"), {
+          authorId: currentUser.uid,
+          authorName: userProfile.name,
+          text,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+
+        await updateDoc(doc(db, "listings", activeCommentsListingId), { commentsCount: increment(1) }).catch(() => {});
+
+        if (listing && listing.ownerId !== currentUser.uid) {
+          sendNotification(listing.ownerId, "comment", `استفسار جديد من ${userProfile.name}`, `${text} — على «${listing.title}»`, listing.id);
+        }
+      } catch (err) {
+        showToast("تعذر إرسال الاستفسار");
+      }
+    }
+
+    function openNotificationsSheet() {
+      renderNotificationsList();
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("notifsSheet").classList.add("open");
+    }
+
+    async function markAllNotifsRead() {
+      const unread = notifications.filter(n => !n.read);
+      await Promise.all(unread.map(n => updateDoc(doc(db, "notifications", n.id), { read: true }).catch(() => {})));
+      showToast("تم تعليم جميع الإشعارات كمقروءة");
+    }
+
+    async function openNotificationTarget(notifId) {
+      const n = notifications.find(x => x.id === notifId);
+      if (!n) return;
+      if (!n.read) updateDoc(doc(db, "notifications", n.id), { read: true }).catch(() => {});
+      closeAllSheets();
+      navigateByNotification(n);
+    }
+
+    function handleBannerClick() {
+      document.getElementById("liveBanner").classList.remove("show");
+      if (!bannerNotif) return;
+      if (!bannerNotif.read) updateDoc(doc(db, "notifications", bannerNotif.id), { read: true }).catch(() => {});
+      navigateByNotification(bannerNotif);
+    }
+
+    function navigateByNotification(n) {
+      if (n.type === "message" || n.type === "proposal" || n.type === "confirm") {
+        if (n.targetId) openRoomById(n.targetId);
+        switchView("room");
+      } else if (n.type === "comment" && n.targetId) {
+        switchView("feed");
+        openCommentsSheet(n.targetId);
+      } else {
+        switchView("feed");
+      }
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+
+      if (name === "loops") document.getElementById("dot-loops").classList.remove("show");
+      if (name === "room") document.getElementById("dot-room").classList.remove("show");
+      if (name === "profile") renderProfile();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll("#feedFilters .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderFeed();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("daira_theme", next);
+    }
+
+    function openComposer() {
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("composerSheet").classList.add("open");
+    }
+
+    function openEditProfileSheet() {
+      if (!userProfile) return;
+      document.getElementById("editName").value = userProfile.name || "";
+      document.getElementById("editPhone").value = userProfile.phone || "";
+      document.getElementById("editCity").value = userProfile.city || "";
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("editProfileSheet").classList.add("open");
+    }
+
+    async function saveEditedProfile() {
+      const name = document.getElementById("editName").value.trim();
+      const phone = document.getElementById("editPhone").value.trim();
+      const city = document.getElementById("editCity").value.trim() || "غير محدد";
+      if (!name || cleanDigits(phone).length < 8) {
+        showToast("تأكد من كتابة الاسم ورقم الهاتف");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), { name, phone, city, updatedAtMs: Date.now() }, { merge: true });
+        userProfile = { ...userProfile, name, phone, city };
+        localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
+        renderProfile();
+        closeAllSheets();
+        showToast("تم تحديث بياناتك");
+      } catch (err) {
+        showToast("تعذر التحديث");
+      }
+    }
+
+    function closeAllSheets() {
+      document.getElementById("backdrop").classList.remove("open");
+      ["composerSheet", "proposeSheet", "commentsSheet", "notifsSheet", "editProfileSheet"].forEach(id => {
+        document.getElementById(id).classList.remove("open");
+      });
+      if (unsubComments) { unsubComments(); unsubComments = null; }
+      activeCommentsListingId = null;
+    }
+
+    function setFormType(t, btn) {
+      formState.type = t;
+      document.querySelectorAll("#typeSeg .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function setFormTier(t, btn) {
+      formState.tier = t;
+      document.querySelectorAll("#tierSeg .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function toggleOpenOffers() {
+      formState.openToOffers = !formState.openToOffers;
+      document.getElementById("openSwitch").classList.toggle("on", formState.openToOffers);
+      const inp = document.getElementById("inputNeed");
+      inp.disabled = formState.openToOffers;
+      if (!formState.openToOffers) inp.focus();
+      else inp.value = "";
+    }
+
+    async function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        formState.photoData = await compressImage(file);
+        const img = document.getElementById("photoPreview");
+        img.src = formState.photoData;
+        img.style.display = "block";
+        document.getElementById("photoIcon").style.display = "none";
+        document.getElementById("photoLabel").textContent = "تم تجهيز الصورة (اضغط للتغيير)";
+      } catch (err) {
+        showToast("تعذرت قراءة الصورة");
+      }
+    }
+
+    async function publishListing() {
+      if (!currentUser || !userProfile) return;
+      const title = document.getElementById("inputTitle").value.trim();
+      const desc = document.getElementById("inputDesc").value.trim();
+      const needVal = document.getElementById("inputNeed").value.trim();
+
+      if (!title) {
+        showToast("اكتب الحاجة أو المهارة العندك أولاً");
+        return;
+      }
+
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري النشر...";
+
+      try {
+        const isActuallyOpen = formState.openToOffers || !needVal;
+        await addDoc(collection(db, "listings"), {
+          ownerId: currentUser.uid,
+          ownerName: userProfile.name,
+          city: userProfile.city || "غير محدد",
+          type: formState.type,
+          tier: formState.tier,
+          title,
+          desc,
+          photo: formState.photoData || "",
+          openToOffers: isActuallyOpen,
+          need: isActuallyOpen ? "" : needVal,
+          interestedIds: [],
+          commentsCount: 0,
+          status: "active",
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+
+        document.getElementById("inputTitle").value = "";
+        document.getElementById("inputDesc").value = "";
+        document.getElementById("inputNeed").value = "";
+        formState.photoData = "";
+        document.getElementById("photoPreview").style.display = "none";
+        document.getElementById("photoIcon").style.display = "block";
+        document.getElementById("photoLabel").textContent = "اضغط لاختيار صورة من جهازك";
+
+        closeAllSheets();
+        showToast("تم نشر عرضك في الساحة بنجاح");
+      } catch (err) {
+        showToast("تعذر النشر — تأكد من قواعد Firestore");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "نشر في الساحة الحرة";
+      }
+    }
+
+    async function deleteMyItem(id) {
+      try {
+        await deleteDoc(doc(db, "listings", id));
+        showToast("تم حذف العرض");
+      } catch (err) {
+        showToast("تعذر حذف العرض");
+      }
+    }
+
+    function openProposeSheet(targetId) {
+      const target = listings.find(l => l.id === targetId);
+      if (!target) return;
+      const myItems = listings.filter(l => l.ownerId === currentUser.uid);
+
+      const optionsHtml = myItems.length
+        ? myItems.map(m => `
+            <div class="need-strip" style="cursor:pointer;" onclick="submitProposalByMyListing('${target.id}', '${m.id}')">
+              <div>
+                <span class="need-label">من عروضك المنشورة</span>
+                <span class="need-val">${escapeHtml(m.title)}</span>
+              </div>
+              <span class="tag-badge tag-specific">اختر</span>
+            </div>
+          `).join("")
+        : "";
+
+      document.getElementById("proposeBody").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:1.02rem; font-weight:700;">مقايضة مع ${escapeHtml(target.ownerName)}</h3>
+          <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div style="background:var(--bg-canvas); padding:12px; border-radius:14px; border:1px solid var(--border); margin-bottom:14px;">
+          <div style="font-size:0.74rem; color:var(--ink-secondary);">العرض المطلوب</div>
+          <div style="font-size:0.9rem; font-weight:700; margin-top:2px;">${escapeHtml(target.title)}</div>
+          <div style="font-size:0.76rem; color:var(--accent-clay); margin-top:4px;">
+            ${target.openToOffers ? 'مفتوح لأي عرض مناسب تقترحه عليه' : 'يفضّل مقابل: ' + escapeHtml(target.need)}
+          </div>
+        </div>
+
+        ${optionsHtml}
+
+        <div class="field" style="margin-top:10px;">
+          <label>أو اكتب عرضك المقترح مباشرة</label>
+          <input type="text" class="text-input" id="quickOfferInput" placeholder="اكتب ما ستقدمه في المقابل...">
+        </div>
+
+        <button class="btn btn-dark btn-full" onclick="submitQuickProposal('${target.id}')">فتح غرفة اتفاق وإرسال العرض</button>
+      `;
+
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("proposeSheet").classList.add("open");
+    }
+
+    function submitProposalByMyListing(targetId, myListingId) {
+      const mine = listings.find(l => l.id === myListingId);
+      if (!mine) return;
+      submitProposal(targetId, mine.title);
+    }
+
+    function submitQuickProposal(targetId) {
+      const val = document.getElementById("quickOfferInput").value.trim();
+      if (!val) { showToast("اكتب شنو حتقدّم في المقابل"); return; }
+      submitProposal(targetId, val);
+    }
+
+    async function fetchUserPhone(uid) {
+      try {
+        const s = await getDoc(doc(db, "users", uid));
+        return s.exists() ? (s.data().phone || "") : "";
+      } catch { return ""; }
+    }
+
+    async function submitProposal(targetId, myOfferText) {
+      const target = listings.find(l => l.id === targetId);
+      if (!target || !currentUser || !userProfile) return;
+
+      closeAllSheets();
+      showToast("جاري فتح غرفة الاتفاق...");
+
+      try {
+        const targetPhone = await fetchUserPhone(target.ownerId);
+        const introText = `السلام عليكم، اقترحت مقايضة «${myOfferText}» مقابل «${target.title}».`;
+
+        const roomRef = await addDoc(collection(db, "rooms"), {
+          title: `تبادل: ${target.title}`,
+          type: "direct",
+          participantIds: [currentUser.uid, target.ownerId],
+          participants: [
+            { uid: currentUser.uid, name: userProfile.name, phone: userProfile.phone, offer: myOfferText },
+            { uid: target.ownerId, name: target.ownerName, phone: targetPhone, offer: target.title }
+          ],
+          confirmations: { [currentUser.uid]: false, [target.ownerId]: false },
+          lastMessage: introText,
+          status: "active",
+          createdAt: serverTimestamp(),
+          updatedAtMs: Date.now()
+        });
+
+        await addDoc(collection(db, "rooms", roomRef.id, "messages"), {
+          senderId: currentUser.uid,
+          senderName: userProfile.name,
+          text: introText,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+
+        await sendNotification(
+          target.ownerId,
+          "proposal",
+          `عرض مقايضة جديد من ${userProfile.name}`,
+          `يقترح «${myOfferText}» مقابل «${target.title}»`,
+          roomRef.id
+        );
+
+        openRoomById(roomRef.id);
+        switchView("room");
+      } catch (err) {
+        showToast("تعذر إنشاء غرفة الاتفاق");
+      }
+    }
+
+    async function startRoomFromLoop(loopId) {
+      const loop = discoveredLoops.find(l => l.id === loopId);
+      if (!loop || !currentUser) return;
+
+      showToast("جاري إنشاء غرفة الدائرة...");
+      try {
+        const participants = await Promise.all(loop.nodes.map(async n => ({
+          uid: n.uid,
+          name: n.name,
+          phone: n.isMe ? userProfile.phone : await fetchUserPhone(n.uid),
+          offer: n.offer
+        })));
+
+        const confirmations = {};
+        participants.forEach(p => { confirmations[p.uid] = false; });
+
+        const roomRef = await addDoc(collection(db, "rooms"), {
+          title: `دائرة تبادل (${participants.length} أطراف)`,
+          type: "loop",
+          participantIds: participants.map(p => p.uid),
+          participants,
+          confirmations,
+          lastMessage: "تم فتح غرفة الدائرة للتنسيق",
+          status: "active",
+          createdAt: serverTimestamp(),
+          updatedAtMs: Date.now()
+        });
+
+        participants.forEach(p => {
+          if (p.uid !== currentUser.uid) {
+            sendNotification(p.uid, "proposal", `تم ضمّك لدائرة تبادل جديدة`, `${userProfile.name} فتح غرفة دائرة تشمل عرضك «${p.offer}»`, roomRef.id);
+          }
+        });
+
+        openRoomById(roomRef.id);
+        switchView("room");
+      } catch (err) {
+        showToast("تعذر فتح غرفة الدائرة");
+      }
+    }
+
+    function openRoomById(roomId) {
+      activeRoomId = roomId;
+      activeRoomMessages = [];
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+
+      const qMsgs = query(collection(db, "rooms", roomId, "messages"), orderBy("createdAtMs", "asc"));
+      unsubMessages = onSnapshot(qMsgs, (snap) => {
+        activeRoomMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderRoom();
+      });
+      renderRoom();
+    }
+
+    function backToRoomsList() {
+      activeRoomId = null;
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+      renderRoom();
+    }
+
+    async function confirmMyPart() {
+      const room = rooms.find(r => r.id === activeRoomId);
+      if (!room || !currentUser) return;
+
+      const updatedConf = { ...(room.confirmations || {}), [currentUser.uid]: true };
+      const allDone = room.participants.every(p => updatedConf[p.uid]);
+
+      try {
+        await updateDoc(doc(db, "rooms", room.id), {
+          confirmations: updatedConf,
+          status: allDone ? "completed" : "active",
+          updatedAtMs: Date.now()
+        });
+
+        room.participants.forEach(p => {
+          if (p.uid !== currentUser.uid) {
+            sendNotification(p.uid, "confirm", allDone ? "اكتمل الاتفاق بنجاح!" : `${userProfile.name} أكّد تسليم دوره`, room.title, room.id);
+          }
+        });
+        showToast(allDone ? "اكتمل الاتفاق بنجاح!" : "تم تأكيد دورك بنجاح");
+      } catch (err) {
+        showToast("تعذر تحديث حالة التأكيد");
+      }
+    }
+
+    async function sendRoomMsg() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      const room = rooms.find(r => r.id === activeRoomId);
+      if (!text || !room || !currentUser) return;
+      inp.value = "";
+
+      try {
+        await addDoc(collection(db, "rooms", room.id, "messages"), {
+          senderId: currentUser.uid,
+          senderName: userProfile.name,
+          text,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+
+        await updateDoc(doc(db, "rooms", room.id), {
+          lastMessage: `${userProfile.name}: ${text}`,
+          updatedAtMs: Date.now()
+        });
+
+        room.participants.forEach(p => {
+          if (p.uid !== currentUser.uid) {
+            sendNotification(p.uid, "message", `رسالة من ${userProfile.name}`, text, room.id);
+          }
+        });
+      } catch (err) {
+        showToast("فشل إرسال الرسالة");
+      }
+    }
+
+    function recomputeLoops() {
+      buildDynamicLoops();
+      showToast("تم تحديث المطابقة");
+    }
+
+    Object.assign(window, {
+      setAuthMode,
+      signInWithGoogle,
+      submitEmailAuth,
+      saveOnboardingProfile,
+      signOutUser,
+      toggleTheme,
+      switchView,
+      openComposer,
+      closeAllSheets,
+      setFilter,
+      renderFeed,
+      setFormType,
+      setFormTier,
+      toggleOpenOffers,
+      handlePhoto,
+      publishListing,
+      deleteMyItem,
+      toggleInterested,
+      openCommentsSheet,
+      postComment,
+      openNotificationsSheet,
+      markAllNotifsRead,
+      openNotificationTarget,
+      handleBannerClick,
+      enableBrowserNotifs,
+      openProposeSheet,
+      submitProposalByMyListing,
+      submitQuickProposal,
+      submitProposal,
+      startRoomFromLoop,
+      openRoomById,
+      backToRoomsList,
+      confirmMyPart,
+      sendRoomMsg,
+      recomputeLoops,
+      openEditProfileSheet,
+      saveEditedProfile
+    });
+
+    const savedTheme = localStorage.getItem("daira_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+    bootAuth();
+  </script>
+</body>
+</html>
