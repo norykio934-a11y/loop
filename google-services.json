@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "620571097880-aolvfpb87298nlf1amfcnva99r7pmuk4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.loop.daira",
+            "certificate_hash": "8bc76b76eed4c86d767c34eb9681a0fc61cf6c85"
+          }
+        },
+        {
           "client_id": "620571097880-4r29689ja8rt9au1306r7sd3aab2qshm.apps.googleusercontent.com",
           "client_type": 3
         }
