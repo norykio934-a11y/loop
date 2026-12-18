@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "620571097880",
+    "project_id": "loop-66f9b",
+    "storage_bucket": "loop-66f9b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:620571097880:android:c1a480172ad8dd91e5fc6d",
+        "android_client_info": {
+          "package_name": "com.loop.daira"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "620571097880-4r29689ja8rt9au1306r7sd3aab2qshm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDn8kdeqcPTqyLLW1GY2CGZCK7eZHXVDe8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "620571097880-4r29689ja8rt9au1306r7sd3aab2qshm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
