@@ -1,0 +1,117 @@
+name: Build Daira Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Prepare Web Directory
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Add Android Platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Set minSdkVersion 23 for Firebase Auth Compatibility
+        run: |
+          if [ -f "android/variables.gradle" ]; then
+            sed -i 's/minSdkVersion = 22/minSdkVersion = 23/g' android/variables.gradle
+            cat android/variables.gradle
+          fi
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Apply Pre-Generated App Icons
+        run: |
+          if [ -d "assets/res" ]; then
+            cp -r assets/res/* android/app/src/main/res/
+            echo "App icons applied successfully."
+          fi
+
+      - name: Copy google-services.json if present
+        run: |
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+            echo "google-services.json copied to android/app/"
+          else
+            echo "Notice: google-services.json not found in repo root. Email/Password login works immediately; add google-services.json + SHA-1 in Firebase Console to enable native Google Sign-In."
+          fi
+
+      - name: Build Debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Print Debug Keystore SHA-1 (for Firebase Console)
+        run: |
+          if [ -f "$HOME/.android/debug.keystore" ]; then
+            echo "=== COPY THIS SHA-1 TO FIREBASE CONSOLE (Android App: com.loop.daira) ==="
+            keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
+          fi
+
+      - name: Build Signed Release APK (if Keystore Secrets exist)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+            cd android
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            echo "Skipping Release APK (no KEYSTORE_BASE64 secret configured)."
+          fi
+
+      - name: Collect Built APK
+        run: |
+          mkdir -p output-apk
+          if [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk output-apk/Daira-Release.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk output-apk/Daira-Debug.apk
+          fi
+          ls -lh output-apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Daira-Android-APK
+          path: output-apk/*.apk
+          retention-days: 30
+
