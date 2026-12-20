@@ -63,14 +63,52 @@ jobs:
             cp google-services.json android/app/google-services.json
             echo "google-services.json copied to android/app/"
           else
-            echo "Notice: google-services.json not found in repo root. Email/Password login works immediately; add google-services.json + SHA-1 in Firebase Console to enable native Google Sign-In."
+            echo "Notice: google-services.json not found in repo root."
           fi
+
+      - name: Add Crash Screen for Debugging
+        run: |
+          mkdir -p android/app/src/main/java/com/loop/daira
+          cat << 'EOF' > android/app/src/main/java/com/loop/daira/MainActivity.java
+          package com.loop.daira;
+
+          import android.os.Bundle;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.PrintWriter;
+          import java.io.StringWriter;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  try {
+                      super.onCreate(savedInstanceState);
+                  } catch (Throwable t) {
+                      StringWriter sw = new StringWriter();
+                      t.printStackTrace(new PrintWriter(sw));
+                      TextView tv = new TextView(this);
+                      tv.setText("CRASH LOG:\n\n" + sw.toString());
+                      tv.setPadding(32, 80, 32, 32);
+                      tv.setTextSize(12);
+                      tv.setTextIsSelectable(true);
+                      ScrollView sv = new ScrollView(this);
+                      sv.addView(tv);
+                      setContentView(sv);
+                  }
+              }
+          }
+          EOF
 
       - name: Build Debug APK
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug
+
+      - name: Verify Google Services Resources
+        run: |
+          grep -rn "default_web_client_id" android/app/build/generated/ || echo "WARNING: default_web_client_id NOT GENERATED"
 
       - name: Print Debug Keystore SHA-1 (for Firebase Console)
         run: |
@@ -114,4 +152,3 @@ jobs:
           name: Daira-Android-APK
           path: output-apk/*.apk
           retention-days: 30
-
