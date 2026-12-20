@@ -50,6 +50,11 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
+      - name: Add Google Sign-In Dependency (play-services-auth)
+        run: |
+          printf "\ndependencies {\n    implementation 'com.google.android.gms:play-services-auth:21.2.0'\n}\n" >> android/app/build.gradle
+          tail -n 6 android/app/build.gradle
+
       - name: Apply Pre-Generated App Icons
         run: |
           if [ -d "assets/res" ]; then
