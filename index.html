@@ -24,6 +24,8 @@
       --accent-forest-soft: #E6F2ED;
       --accent-clay: #C8522E;
       --accent-clay-soft: #FBECE7;
+      --accent-amber: #B45309;
+      --accent-amber-soft: #FEF3C7;
       --accent-ink-btn: #171715;
       --accent-ink-btn-text: #FAF9F5;
 
@@ -50,6 +52,8 @@
       --accent-forest-soft: rgba(61, 166, 123, 0.14);
       --accent-clay: #E67552;
       --accent-clay-soft: rgba(230, 117, 82, 0.14);
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
       --accent-ink-btn: #F4F3EE;
       --accent-ink-btn-text: #121211;
 
@@ -106,7 +110,7 @@
       }
     }
 
-    /* Fullscreen Overlays: Boot / Auth / Phone */
+    /* Fullscreen Overlays: Boot / Auth / Phone / Maintenance / Banned */
     .gate-screen {
       position: absolute;
       inset: 0;
@@ -213,7 +217,7 @@
     }
     .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
     .brand-caption { font-size: 0.7rem; color: var(--ink-secondary); font-weight: 500; }
-    .header-actions { display: flex; align-items: center; gap: 7px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .icon-btn {
       position: relative;
@@ -225,6 +229,11 @@
     }
     .icon-btn:hover { background: var(--bg-subtle); }
     .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.dev-btn {
+      background: var(--accent-forest-soft);
+      border-color: rgba(21, 94, 67, 0.35);
+      color: var(--accent-forest);
+    }
 
     .bell-count {
       position: absolute; top: -3px; left: -3px;
@@ -235,6 +244,36 @@
       border: 2px solid var(--bg-canvas);
     }
     .bell-count.show { display: flex; }
+
+    /* Remote Control Strips (Broadcast / Update / Maint Dev Alert) */
+    .remote-strip {
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .remote-strip.show { display: flex; }
+    .strip-broadcast {
+      background: var(--accent-forest-soft);
+      border: 1px solid rgba(21, 94, 67, 0.28);
+      color: var(--ink-primary);
+    }
+    .strip-update {
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(180, 83, 9, 0.3);
+      color: var(--ink-primary);
+    }
+    .strip-maint {
+      background: var(--accent-clay-soft);
+      border: 1px solid rgba(200, 82, 46, 0.35);
+      color: var(--accent-clay);
+      font-weight: 600;
+    }
 
     /* Viewport */
     .viewport {
@@ -302,8 +341,12 @@
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
       padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
     }
-    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .author-meta { display: flex; align-items: center; gap: 9px; }
+    .listing-card.pinned-card {
+      border-color: rgba(21, 94, 67, 0.45);
+      box-shadow: 0 6px 20px rgba(21, 94, 67, 0.08);
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .author-meta { display: flex; align-items: center; gap: 9px; min-width: 0; }
 
     .avatar {
       width: 34px; height: 34px; border-radius: 50%;
@@ -314,15 +357,25 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .author-name { font-size: 0.84rem; font-weight: 600; line-height: 1.2; }
+    .author-name {
+      font-size: 0.84rem; font-weight: 600; line-height: 1.25;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
     .author-sub { font-size: 0.71rem; color: var(--ink-tertiary); }
 
+    .verified-tick {
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--accent-forest); vertical-align: middle; flex-shrink: 0;
+    }
+
     .tag-badge {
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 4px;
       padding: 4px 10px; border-radius: 99px; font-size: 0.71rem; font-weight: 600;
+      white-space: nowrap;
     }
     .tag-open { background: var(--accent-clay-soft); color: var(--accent-clay); }
     .tag-specific { background: var(--accent-forest-soft); color: var(--accent-forest); }
+    .tag-amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
     .tag-neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
 
     .listing-thumb {
@@ -345,14 +398,14 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; padding-top: 10px; border-top: 1px solid var(--border);
     }
-    .social-actions { display: flex; align-items: center; gap: 6px; }
+    .social-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .engage-btn {
-      font-family: inherit; font-size: 0.76rem; font-weight: 600;
-      padding: 7px 11px; border-radius: 10px;
+      font-family: inherit; font-size: 0.75rem; font-weight: 600;
+      padding: 7px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg-canvas);
       color: var(--ink-secondary);
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 4px;
       cursor: pointer; transition: all 0.2s var(--ease-out);
     }
     .engage-btn:active { transform: scale(0.94); }
@@ -375,7 +428,9 @@
     .btn-forest { background: var(--accent-forest); color: #FFFFFF; }
     .btn-ghost { background: var(--bg-subtle); color: var(--ink-primary); }
     .btn-danger { background: var(--accent-clay-soft); color: var(--accent-clay); }
+    .btn-amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
     .btn-full { width: 100%; padding: 13px 18px; font-size: 0.9rem; border-radius: 14px; }
+    .btn-xs { padding: 6px 10px; font-size: 0.73rem; border-radius: 9px; }
 
     /* Loops & Rooms */
     .loop-card {
@@ -412,6 +467,18 @@
     .contact-wa { background: var(--accent-forest-soft); color: var(--accent-forest); }
     .contact-tel { background: var(--bg-subtle); color: var(--ink-primary); }
 
+    .privacy-share-box {
+      background: var(--bg-canvas);
+      border: 1px dashed var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .progress-bar-track {
       height: 6px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; margin: 12px 0 15px;
     }
@@ -436,7 +503,7 @@
       background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 14px;
       padding: 11px 13px; margin-bottom: 9px;
     }
-    .comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 0.77rem; }
+    .comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 0.77rem; gap: 6px; }
     .comment-body { font-size: 0.83rem; line-height: 1.5; color: var(--ink-primary); word-break: break-word; }
 
     .notif-item {
@@ -444,6 +511,46 @@
       padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
     }
     .notif-item.unread { border-right: 3px solid var(--accent-forest); background: var(--accent-forest-soft); }
+
+    /* Developer Panel Specific Styles */
+    .admin-hero {
+      background: var(--bg-card);
+      border: 1px solid rgba(21, 94, 67, 0.35);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .admin-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .admin-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+    .admin-stat-num { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+    .admin-stat-label { font-size: 0.74rem; color: var(--ink-secondary); margin-top: 2px; }
+    .admin-stat-sub { font-size: 0.69rem; color: var(--ink-tertiary); margin-top: 4px; }
+
+    .admin-item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .admin-item-actions {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -506,7 +613,7 @@
     .text-input:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--bg-canvas); border: 1px solid var(--border);
       border-radius: 14px; padding: 11px 14px; margin-bottom: 10px; cursor: pointer;
     }
@@ -515,21 +622,24 @@
       background: var(--border-strong); position: relative; transition: background 0.25s; flex-shrink: 0;
     }
     .switch-track.on { background: var(--accent-forest); }
+    .switch-track.on-danger { background: var(--accent-clay); }
     .switch-thumb {
       position: absolute; top: 3px; right: 3px; width: 18px; height: 18px;
       border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
       transition: transform 0.25s var(--ease-out);
     }
-    .switch-track.on .switch-thumb { transform: translateX(-18px); }
+    .switch-track.on .switch-thumb,
+    .switch-track.on-danger .switch-thumb { transform: translateX(-18px); }
 
     .seg-row {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--bg-canvas); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
     }
     .seg-row.two-cols { grid-template-columns: repeat(2, 1fr); }
+    .seg-row.four-cols { grid-template-columns: repeat(4, 1fr); }
     .seg-btn {
-      padding: 8px 6px; border: none; border-radius: 9px; background: transparent;
-      color: var(--ink-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+      padding: 8px 4px; border: none; border-radius: 9px; background: transparent;
+      color: var(--ink-secondary); font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
     .seg-btn.active { background: var(--bg-card); color: var(--ink-primary); box-shadow: var(--shadow-sm); }
 
@@ -551,7 +661,7 @@
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
-    .empty-box { text-align: center; padding: 40px 18px; color: var(--ink-secondary); }
+    .empty-box { text-align: center; padding: 36px 18px; color: var(--ink-secondary); }
     .empty-box h3 { color: var(--ink-primary); font-size: 1rem; margin: 12px 0 6px; }
   </style>
 </head>
@@ -639,27 +749,59 @@
 
         <h1 class="auth-title" style="font-size:1.38rem;">أكمل بيانات التواصل</h1>
         <p class="auth-sub" style="margin-bottom:20px; max-width:none;">
-          رقمك سري تماماً في الساحة العامة، ولا يظهر إلا للأشخاص الذين تفتح معهم غرفة اتفاق حقيقية.
+          رقمك مشفّر وسري تماماً ولا يطلع عليه أحد إلا عندما تختار أنت مشاركته داخل غرفة اتفاق.
         </p>
 
         <div class="field">
           <label>الاسم الظاهر للناس</label>
-          <input type="text" class="text-input" id="onboardName" placeholder="اسمك الكامل">
+          <input type="text" class="text-input" id="onboardName" maxlength="80" placeholder="اسمك الكامل">
         </div>
 
         <div class="field">
           <label>رقم الهاتف (للاتصال والواتساب) <small>بالمفتاح الدولي</small></label>
-          <input type="tel" class="text-input" id="onboardPhone" dir="ltr" style="text-align:left;" placeholder="+249 91 234 5678">
+          <input type="tel" class="text-input" id="onboardPhone" maxlength="30" dir="ltr" style="text-align:left;" placeholder="+249 91 234 5678">
         </div>
 
         <div class="field">
           <label>المدينة / المنطقة <small>اختياري</small></label>
-          <input type="text" class="text-input" id="onboardCity" placeholder="مثال: الخرطوم، أم درمان، أو أونلاين">
+          <input type="text" class="text-input" id="onboardCity" maxlength="60" placeholder="مثال: الخرطوم، أم درمان، أو أونلاين">
         </div>
       </div>
 
       <div>
         <button class="btn btn-dark btn-full" id="savePhoneBtn" onclick="saveOnboardingProfile()">حفظ البيانات والدخول للتطبيق</button>
+      </div>
+    </div>
+
+    <!-- GATE 4: MAINTENANCE MODE (NON-DEVELOPERS ONLY) -->
+    <div class="gate-screen" id="gateMaintenance">
+      <div class="gate-center" style="gap:14px;">
+        <div class="auth-mark" style="background:var(--accent-amber-soft); color:var(--accent-amber);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <h1 class="auth-title" style="font-size:1.3rem;">دائرة في وضع التحسين المؤقت</h1>
+        <p class="auth-sub" id="maintGateText">نقوم حالياً بتحديث وتحسين التطبيق، سنعود للعمل خلال دقائق.</p>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-ghost" onclick="signOutUser()">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- GATE 5: BANNED ACCOUNT -->
+    <div class="gate-screen" id="gateBanned">
+      <div class="gate-center" style="gap:14px;">
+        <div class="auth-mark" style="background:var(--accent-clay-soft); color:var(--accent-clay);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>
+          </svg>
+        </div>
+        <h1 class="auth-title" style="font-size:1.3rem;">تم إيقاف هذا الحساب</h1>
+        <p class="auth-sub">تم تقييد وصول حسابك لمخالفة شروط مجتمع التبادل الحر. إذا كنت تعتقد أن ذلك بالخطأ، تواصل مع إدارة التطبيق.</p>
+      </div>
+      <div>
+        <button class="btn btn-danger btn-full" onclick="signOutUser()">تسجيل الخروج</button>
       </div>
     </div>
 
@@ -679,6 +821,14 @@
       </div>
 
       <div class="header-actions">
+        <!-- DEVELOPER ONLY BUTTON -->
+        <button class="icon-btn dev-btn" id="devHeaderBtn" style="display:none;" title="لوحة المطور" onclick="openAdminPanel()">
+          <span class="bell-count" id="devReportCount">0</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </button>
+
         <button class="icon-btn" title="الإشعارات" onclick="openNotificationsSheet()">
           <span class="bell-count" id="bellCount">0</span>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -702,6 +852,29 @@
 
       <!-- VIEW 1: LIVE FEED -->
       <section class="view active" id="view-feed">
+        <!-- Developer Maintenance Alert -->
+        <div class="remote-strip strip-maint" id="maintDevNotice">
+          <span>وضع الصيانة مفعّل حالياً (التطبيق مفتوح لك كمطور فقط)</span>
+          <button class="btn btn-xs btn-danger" onclick="openAdminPanel('control')">إدارة</button>
+        </div>
+
+        <!-- Remote App Update Banner -->
+        <div class="remote-strip strip-update" id="updateNoticeBar">
+          <div>
+            <strong style="display:block; font-size:0.8rem;" id="updateNoticeTitle">يتوفر تحديث جديد لتطبيق دائرة</strong>
+            <span style="font-size:0.73rem; color:var(--ink-secondary);">حدّث التطبيق للحصول على آخر التحسينات</span>
+          </div>
+          <a id="updateNoticeLink" href="#" target="_blank" rel="noopener" class="btn btn-xs btn-dark">تحديث</a>
+        </div>
+
+        <!-- Remote Broadcast Announcement Banner -->
+        <div class="remote-strip strip-broadcast" id="broadcastBar">
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <svg width="17" height="17" style="flex-shrink:0; margin-top:2px; color:var(--accent-forest);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span id="broadcastText"></span>
+          </div>
+        </div>
+
         <div class="search-box">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن أي منتج، مهارة، أو مدينة..." oninput="renderFeed()">
@@ -758,7 +931,7 @@
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
               <div class="avatar" id="profileAvatar" style="width:50px; height:50px; font-size:1.15rem; background:var(--ink-primary); color:var(--bg-canvas);"></div>
               <div style="min-width:0;">
-                <h2 id="profileName" style="font-size:1.02rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></h2>
+                <h2 id="profileName" style="font-size:1.02rem; font-weight:700; display:flex; align-items:center; gap:5px;"></h2>
                 <p id="profileMeta" style="font-size:0.75rem; color:var(--ink-secondary); margin-top:2px;"></p>
               </div>
             </div>
@@ -780,6 +953,9 @@
             </div>
           </div>
 
+          <!-- DEVELOPER ENTRY CARD (ONLY VISIBLE FOR DEV EMAIL) -->
+          <div id="devProfileSlot" style="margin-top:14px; display:none;"></div>
+
           <div style="display:flex; gap:8px; margin-top:14px;">
             <button class="btn btn-ghost" style="flex:1; padding:10px; font-size:0.78rem;" onclick="enableBrowserNotifs()">تفعيل التنبيهات</button>
             <button class="btn btn-danger" style="padding:10px 14px; font-size:0.78rem;" onclick="signOutUser()">خروج</button>
@@ -791,6 +967,33 @@
           <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="openComposer()">+ إضافة عرض</button>
         </div>
         <div id="myItemsList"></div>
+      </section>
+
+      <!-- VIEW 5: DEVELOPER CONTROL PANEL (PROTECTED BY EMAIL + FIRESTORE RULES) -->
+      <section class="view" id="view-admin">
+        <div class="admin-hero">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="plus-circle" style="width:40px; height:40px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:0.98rem; font-weight:700;">لوحة تحكم المطور</div>
+              <div style="font-size:0.72rem; color:var(--ink-secondary);">صلاحية كاملة • الإصدار <span id="adminAppVerLabel">1.1.0</span></div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-xs" onclick="switchView('feed')">الرجوع</button>
+        </div>
+
+        <div class="seg-row four-cols" id="adminTabsSeg" style="margin-bottom:14px;">
+          <button type="button" class="seg-btn active" onclick="setAdminTab('overview', this)">نظرة عامة</button>
+          <button type="button" class="seg-btn" onclick="setAdminTab('listings', this)">العروض</button>
+          <button type="button" class="seg-btn" onclick="setAdminTab('users', this)">المستخدمون</button>
+          <button type="button" class="seg-btn" onclick="setAdminTab('control', this)">التحكم</button>
+        </div>
+
+        <div id="adminPanelBody"></div>
       </section>
 
     </main>
@@ -841,12 +1044,12 @@
 
       <div class="field">
         <label>شنو عندك تقدّمه؟ <small>اكتب أي حاجة بحرية</small></label>
-        <input type="text" class="text-input" id="inputTitle" placeholder="مثال: ساعة يد، تصميم شعار، كتب، صيانة...">
+        <input type="text" class="text-input" id="inputTitle" maxlength="160" placeholder="مثال: ساعة يد، تصميم شعار، كتب، صيانة...">
       </div>
 
       <div class="field">
         <label>تفاصيل إضافية <small>اختياري</small></label>
-        <textarea class="text-area" id="inputDesc" rows="2" placeholder="الحالة، المدة، أو طريقة التسليم..."></textarea>
+        <textarea class="text-area" id="inputDesc" rows="2" maxlength="1500" placeholder="الحالة، المدة، أو طريقة التسليم..."></textarea>
       </div>
 
       <div class="field">
@@ -868,7 +1071,7 @@
           </div>
           <div class="switch-track on" id="openSwitch"><div class="switch-thumb"></div></div>
         </div>
-        <input type="text" class="text-input" id="inputNeed" placeholder="أو اكتب حاجة محددة ببالك..." disabled>
+        <input type="text" class="text-input" id="inputNeed" maxlength="160" placeholder="أو اكتب حاجة محددة ببالك..." disabled>
       </div>
 
       <div class="field">
@@ -903,7 +1106,7 @@
       </div>
       <div id="commentsList" style="max-height:310px; overflow-y:auto; margin-bottom:12px;"></div>
       <div class="chat-input-row">
-        <input type="text" class="text-input" id="commentInput" placeholder="اسأل صاحب العرض أو استفسر هنا..." onkeydown="if(event.key==='Enter') postComment()">
+        <input type="text" class="text-input" id="commentInput" maxlength="600" placeholder="اسأل صاحب العرض أو استفسر هنا..." onkeydown="if(event.key==='Enter') postComment()">
         <button class="btn btn-dark" onclick="postComment()">نشر</button>
       </div>
     </div>
@@ -932,10 +1135,37 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="field"><label>الاسم</label><input type="text" class="text-input" id="editName"></div>
-      <div class="field"><label>رقم الهاتف (للتواصل والواتساب)</label><input type="tel" class="text-input" id="editPhone" dir="ltr" style="text-align:left;"></div>
-      <div class="field"><label>المدينة</label><input type="text" class="text-input" id="editCity"></div>
+      <div class="field"><label>الاسم</label><input type="text" class="text-input" id="editName" maxlength="80"></div>
+      <div class="field"><label>رقم الهاتف (للتواصل والواتساب)</label><input type="tel" class="text-input" id="editPhone" maxlength="30" dir="ltr" style="text-align:left;"></div>
+      <div class="field"><label>المدينة</label><input type="text" class="text-input" id="editCity" maxlength="60"></div>
       <button class="btn btn-dark btn-full" onclick="saveEditedProfile()">حفظ التعديلات</button>
+    </div>
+
+    <!-- SHEET 6: REPORT LISTING -->
+    <div class="bottom-sheet" id="reportSheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="min-width:0;">
+          <h3 style="font-size:1rem; font-weight:700;">الإبلاغ عن عرض مخالف</h3>
+          <div id="reportSubtitle" style="font-size:0.75rem; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        </div>
+        <button class="icon-btn" style="width:30px; height:30px;" onclick="closeAllSheets()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;" id="reportReasonPills">
+        <button type="button" class="pill" onclick="pickReportReason('بيع بنقود — مخالف لفكرة التبادل الحر', this)">بيع بنقود</button>
+        <button type="button" class="pill" onclick="pickReportReason('عرض وهمي أو اشتباه احتيال', this)">عرض وهمي</button>
+        <button type="button" class="pill" onclick="pickReportReason('محتوى مسيء أو غير لائق', this)">محتوى مسيء</button>
+        <button type="button" class="pill" onclick="pickReportReason('إزعاج أو تكرار مفرط', this)">تكرار وإزعاج</button>
+      </div>
+
+      <div class="field">
+        <label>تفاصيل البلاغ</label>
+        <textarea class="text-area" id="reportReasonInput" rows="2" maxlength="500" placeholder="اشرح سبب البلاغ باختصار..."></textarea>
+      </div>
+      <button class="btn btn-danger btn-full" id="submitReportBtn" onclick="submitListingReport()">إرسال البلاغ لإدارة دائرة</button>
     </div>
 
     <!-- TOAST -->
@@ -952,6 +1182,7 @@
       signInWithCredential,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendEmailVerification,
       getRedirectResult,
       setPersistence,
       browserLocalPersistence,
@@ -967,6 +1198,7 @@
       addDoc,
       updateDoc,
       deleteDoc,
+      deleteField,
       arrayUnion,
       arrayRemove,
       increment,
@@ -978,7 +1210,7 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // =========================================================================
-    // FIREBASE LIVE CONFIGURATION (LOOP PROJECT)
+    // FIREBASE LIVE CONFIGURATION & DEVELOPER SETTINGS
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBrcOD17i4_fRoz958cboXlhlQFBNxErck",
@@ -990,6 +1222,9 @@
       measurementId: "G-TRX020W4NQ"
     };
 
+    const DEV_EMAIL = "ahmedabass201100201100@gmail.com";
+    const APP_VERSION = "1.1.0";
+
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -999,7 +1234,7 @@
     const isNativeCapacitor = () => Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
     // =========================================================================
-    // LIVE STATE (ZERO DUMMY DATA)
+    // LIVE STATE
     // =========================================================================
     let authMode = "login";
     let currentUser = null;
@@ -1007,10 +1242,31 @@
     let listings = [];
     let rooms = [];
     let notifications = [];
+    let appConfig = {
+      announcement: "",
+      announcementActive: false,
+      maintenanceMode: false,
+      maintenanceMsg: "نقوم حالياً بتحديث وتحسين التطبيق، سنعود للعمل خلال دقائق.",
+      latestVersion: APP_VERSION,
+      updateUrl: "",
+      verifiedUids: []
+    };
+
+    // Developer Panel State
+    let adminTab = "overview";
+    let adminUsers = [];
+    let adminRooms = [];
+    let adminReports = [];
+    let adminSearchListings = "";
+    let adminSearchUsers = "";
+    let adminConfigDraft = null;
+
+    // UI State
     let activeRoomId = null;
     let activeRoomMessages = [];
     let activeCommentsListingId = null;
     let activeComments = [];
+    let activeReportListingId = null;
     let discoveredLoops = [];
     let currentFilter = "all";
     let formState = { type: "item", tier: "mid", openToOffers: true, photoData: "" };
@@ -1018,23 +1274,60 @@
     let notifReady = false;
     let seenNotifIds = new Set();
 
+    // Client-side Anti-Spam Cooldowns
+    let lastPublishAt = 0;
+    let lastCommentAt = 0;
+    let lastMsgAt = 0;
+
+    // Firestore Unsubscribers
+    let unsubMyProfile = null;
+    let unsubAppConfig = null;
     let unsubListings = null;
     let unsubRooms = null;
     let unsubMessages = null;
     let unsubComments = null;
     let unsubNotifs = null;
+    let unsubAdminUsers = null;
+    let unsubAdminRooms = null;
+    let unsubAdminReports = null;
+
+    // =========================================================================
+    // DEVELOPER & VERIFICATION HELPERS
+    // =========================================================================
+    function isDevEmailMatch() {
+      return Boolean(currentUser && (currentUser.email || "").toLowerCase() === DEV_EMAIL.toLowerCase());
+    }
+
+    function isDeveloper() {
+      return Boolean(isDevEmailMatch() && currentUser.emailVerified === true);
+    }
+
+    function isUserVerified(uid) {
+      if (!uid) return false;
+      const list = Array.isArray(appConfig.verifiedUids) ? appConfig.verifiedUids : [];
+      return list.includes(uid);
+    }
+
+    function verifiedBadgeHtml(uid) {
+      if (!isUserVerified(uid)) return "";
+      return `<span class="verified-tick" title="حساب موثّق">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.39 1.91 3.06-.35.92 2.93 2.75 1.38-.58 3.02L22 13.5l-1.46 2.61.58 3.02-2.75 1.38-.92 2.93-3.06-.35L12 22l-2.39-1.91-3.06.35-.92-2.93-2.75-1.38.58-3.02L2 13.5l1.46-2.61-.58-3.02 2.75-1.38.92-2.93 3.06.35L12 2zm-1.1 13.4l5.1-5.1-1.4-1.4-3.7 3.7-1.6-1.6-1.4 1.4 3 3z"/>
+        </svg>
+      </span>`;
+    }
 
     // =========================================================================
     // UTILITIES
     // =========================================================================
     function showGate(gateId) {
-      ["gateLoading", "gateAuth", "gatePhone"].forEach(id => {
+      ["gateLoading", "gateAuth", "gatePhone", "gateMaintenance", "gateBanned"].forEach(id => {
         document.getElementById(id).classList.toggle("visible", id === gateId);
       });
     }
 
     function hideAllGates() {
-      ["gateLoading", "gateAuth", "gatePhone"].forEach(id => {
+      ["gateLoading", "gateAuth", "gatePhone", "gateMaintenance", "gateBanned"].forEach(id => {
         document.getElementById(id).classList.remove("visible");
       });
     }
@@ -1044,7 +1337,7 @@
       document.getElementById("toastText").textContent = msg;
       t.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => t.classList.remove("show"), 3500);
+      window._t = setTimeout(() => t.classList.remove("show"), 3600);
     }
 
     function playPingSound() {
@@ -1184,6 +1477,14 @@
     }
 
     async function bootAuth() {
+      let authResolved = false;
+      const bootFallback = setTimeout(() => {
+        if (!authResolved) {
+          showGate("gateAuth");
+          showToast("تأكد من الاتصال بالإنترنت وسجّل دخولك");
+        }
+      }, 9000);
+
       try {
         await setPersistence(auth, browserLocalPersistence);
         if (!isNativeCapacitor()) {
@@ -1192,11 +1493,15 @@
       } catch (e) {}
 
       onAuthStateChanged(auth, async (user) => {
+        authResolved = true;
+        clearTimeout(bootFallback);
+
         if (!user) {
           cleanupListeners();
           currentUser = null;
           userProfile = null;
           localStorage.removeItem("daira_cached_profile");
+          updateDeveloperChrome();
           showGate("gateAuth");
           return;
         }
@@ -1207,6 +1512,10 @@
           if (snap.exists() && snap.data().phone) {
             userProfile = snap.data();
             localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
+            if (userProfile.banned === true && !isDeveloper()) {
+              showGate("gateBanned");
+              return;
+            }
             enterMainApp();
           } else {
             document.getElementById("onboardName").value = user.displayName || "";
@@ -1220,7 +1529,7 @@
             userProfile = JSON.parse(cached);
             enterMainApp();
           } else {
-            showToast("تأكد من تفعيل Firestore ونشر قواعد الأمان");
+            showToast("تأكد من نشر قواعد Firestore الجديدة");
             showGate("gateAuth");
           }
         }
@@ -1233,7 +1542,6 @@
       try {
         await setPersistence(auth, browserLocalPersistence);
 
-        // Native Android APK path via @capacitor-firebase/authentication
         if (isNativeCapacitor() && window.Capacitor?.Plugins?.FirebaseAuthentication) {
           const nativeRes = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
           const idToken = nativeRes?.credential?.idToken;
@@ -1245,7 +1553,6 @@
           return;
         }
 
-        // Standard Web Browser path
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
         const msg = err?.message || err?.code || "";
@@ -1253,7 +1560,7 @@
           await signInWithRedirect(auth, googleProvider);
         } else if (err.code !== "auth/popup-closed-by-user" && !msg.includes("canceled")) {
           showToast(isNativeCapacitor()
-            ? "لتفعيل دخول Google في APK: أضف google-services.json و SHA-1 (أو استخدم البريد أدناه)"
+            ? "تعذر تسجيل الدخول بـ Google — تحقق من الاتصال أو استخدم البريد أدناه"
             : "خطأ دخول: " + msg);
         }
       } finally {
@@ -1281,7 +1588,9 @@
       try {
         await setPersistence(auth, browserLocalPersistence);
         if (authMode === "register") {
-          await createUserWithEmailAndPassword(auth, email, pass);
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          sendEmailVerification(cred.user).catch(() => {});
+          showToast("تم إنشاء الحساب — أرسلنا رابط تأكيد لبريدك");
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
         }
@@ -1316,23 +1625,26 @@
       btn.textContent = "جاري الحفظ...";
 
       try {
+        const ref = doc(db, "users", currentUser.uid);
+        const existing = await getDoc(ref);
         const profileData = {
           uid: currentUser.uid,
-          name,
+          name: name.slice(0, 80),
           email: currentUser.email || "",
           photoURL: currentUser.photoURL || "",
-          phone,
-          city,
+          phone: phone.slice(0, 30),
+          city: city.slice(0, 60),
           updatedAtMs: Date.now()
         };
 
-        await setDoc(doc(db, "users", currentUser.uid), {
-          ...profileData,
-          createdAt: serverTimestamp()
-        }, { merge: true });
+        if (existing.exists()) {
+          await updateDoc(ref, profileData);
+        } else {
+          await setDoc(ref, { ...profileData, createdAt: serverTimestamp() });
+        }
 
-        userProfile = profileData;
-        localStorage.setItem("daira_cached_profile", JSON.stringify(profileData));
+        userProfile = { ...(existing.exists() ? existing.data() : {}), ...profileData };
+        localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
         enterMainApp();
         showToast("تم حفظ حسابك بنجاح!");
       } catch (err) {
@@ -1355,23 +1667,113 @@
     }
 
     // =========================================================================
-    // REAL-TIME FIRESTORE SYNC
+    // REAL-TIME FIRESTORE SYNC & REMOTE CONFIG
     // =========================================================================
+    function updateDeveloperChrome() {
+      const devBtn = document.getElementById("devHeaderBtn");
+      const devSlot = document.getElementById("devProfileSlot");
+      if (!devBtn || !devSlot) return;
+
+      if (isDeveloper()) {
+        devBtn.style.display = "flex";
+        devSlot.style.display = "block";
+        devSlot.innerHTML = `
+          <button class="btn btn-forest btn-full" style="padding:11px 14px; font-size:0.83rem;" onclick="openAdminPanel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            فتح لوحة تحكم المطور
+          </button>
+        `;
+      } else if (isDevEmailMatch()) {
+        devBtn.style.display = "none";
+        devSlot.style.display = "block";
+        devSlot.innerHTML = `
+          <div style="background:var(--accent-amber-soft); color:var(--accent-amber); padding:10px 12px; border-radius:12px; font-size:0.76rem; line-height:1.5;">
+            حسابك هو بريد المطور، لكنه غير موثّق بعد. سجّل دخولك عبر <strong>زر Google</strong> لتفعيل لوحة المطور فوراً.
+          </div>
+        `;
+      } else {
+        devBtn.style.display = "none";
+        devSlot.style.display = "none";
+        devSlot.innerHTML = "";
+      }
+    }
+
+    function applyRemoteConfigUI() {
+      // 1. Maintenance Mode Gate
+      const maintDevNotice = document.getElementById("maintDevNotice");
+      if (appConfig.maintenanceMode) {
+        if (isDeveloper()) {
+          maintDevNotice.classList.add("show");
+          if (document.getElementById("gateMaintenance").classList.contains("visible")) {
+            hideAllGates();
+          }
+        } else {
+          document.getElementById("maintGateText").textContent =
+            appConfig.maintenanceMsg || "نقوم حالياً بتحديث وتحسين التطبيق، سنعود للعمل خلال دقائق.";
+          showGate("gateMaintenance");
+        }
+      } else {
+        maintDevNotice.classList.remove("show");
+        if (document.getElementById("gateMaintenance").classList.contains("visible")) {
+          hideAllGates();
+        }
+      }
+
+      // 2. Broadcast Announcement Bar
+      const bBar = document.getElementById("broadcastBar");
+      if (appConfig.announcementActive && (appConfig.announcement || "").trim()) {
+        document.getElementById("broadcastText").textContent = appConfig.announcement.trim();
+        bBar.classList.add("show");
+      } else {
+        bBar.classList.remove("show");
+      }
+
+      // 3. App Update Bar
+      const uBar = document.getElementById("updateNoticeBar");
+      const latest = (appConfig.latestVersion || "").trim();
+      const url = (appConfig.updateUrl || "").trim();
+      if (latest && latest !== APP_VERSION && url && /^https?:\/\//i.test(url)) {
+        document.getElementById("updateNoticeTitle").textContent = `يتوفر الإصدار الجديد (${latest}) من تطبيق دائرة`;
+        document.getElementById("updateNoticeLink").href = url;
+        uBar.classList.add("show");
+      } else {
+        uBar.classList.remove("show");
+      }
+    }
+
     function enterMainApp() {
       hideAllGates();
+      updateDeveloperChrome();
       renderProfileHeader();
       startRealtimeSync();
     }
 
     function cleanupListeners() {
-      if (unsubListings) { unsubListings(); unsubListings = null; }
-      if (unsubRooms) { unsubRooms(); unsubRooms = null; }
-      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
-      if (unsubComments) { unsubComments(); unsubComments = null; }
-      if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
+      [
+        unsubMyProfile, unsubAppConfig, unsubListings, unsubRooms,
+        unsubMessages, unsubComments, unsubNotifs,
+        unsubAdminUsers, unsubAdminRooms, unsubAdminReports
+      ].forEach(fn => { if (fn) { try { fn(); } catch (e) {} } });
+
+      unsubMyProfile = null;
+      unsubAppConfig = null;
+      unsubListings = null;
+      unsubRooms = null;
+      unsubMessages = null;
+      unsubComments = null;
+      unsubNotifs = null;
+      unsubAdminUsers = null;
+      unsubAdminRooms = null;
+      unsubAdminReports = null;
+
       listings = [];
       rooms = [];
       notifications = [];
+      adminUsers = [];
+      adminRooms = [];
+      adminReports = [];
       activeRoomId = null;
       activeRoomMessages = [];
       activeCommentsListingId = null;
@@ -1383,16 +1785,53 @@
     function startRealtimeSync() {
       cleanupListeners();
 
+      // 1. Live monitor own user profile (catches instant Ban/Verify)
+      unsubMyProfile = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+        if (!snap.exists()) return;
+        userProfile = snap.data();
+        localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
+        if (userProfile.banned === true && !isDeveloper()) {
+          showGate("gateBanned");
+          return;
+        } else if (document.getElementById("gateBanned").classList.contains("visible")) {
+          hideAllGates();
+        }
+        renderProfileHeader();
+      });
+
+      // 2. Live monitor remote App Config (Broadcast, Maintenance, Updates, Verified UIDs)
+      unsubAppConfig = onSnapshot(doc(db, "app_config", "public"), (snap) => {
+        if (snap.exists()) {
+          appConfig = { ...appConfig, ...snap.data() };
+        }
+        applyRemoteConfigUI();
+        renderFeed();
+        renderProfileHeader();
+        if (document.getElementById("view-admin").classList.contains("active")) {
+          renderAdminPanel();
+        }
+      }, () => {});
+
+      // 3. Live listings
       const qListings = query(collection(db, "listings"), where("status", "==", "active"));
       unsubListings = onSnapshot(qListings, (snap) => {
         listings = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          .sort((a, b) => {
+            const pa = a.pinned ? 1 : 0;
+            const pb = b.pinned ? 1 : 0;
+            if (pb !== pa) return pb - pa;
+            return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+          });
         renderFeed();
         renderProfile();
         buildDynamicLoops();
+        if (document.getElementById("view-admin").classList.contains("active")) {
+          renderAdminPanel();
+        }
       });
 
+      // 4. Live user rooms
       const qRooms = query(collection(db, "rooms"), where("participantIds", "array-contains", currentUser.uid));
       unsubRooms = onSnapshot(qRooms, (snap) => {
         rooms = snap.docs
@@ -1407,6 +1846,7 @@
         renderProfile();
       });
 
+      // 5. Live notifications
       const qNotifs = query(collection(db, "notifications"), where("toUid", "==", currentUser.uid));
       unsubNotifs = onSnapshot(qNotifs, (snap) => {
         const list = snap.docs
@@ -1431,6 +1871,44 @@
         updateBellBadge();
         renderNotificationsList();
       });
+
+      // 6. Developer-only live streams (Users, All Rooms, Reports)
+      if (isDeveloper()) {
+        startAdminStreams();
+      }
+    }
+
+    function startAdminStreams() {
+      unsubAdminUsers = onSnapshot(collection(db, "users"), (snap) => {
+        adminUsers = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        if (document.getElementById("view-admin").classList.contains("active")) {
+          renderAdminPanel();
+        }
+      }, () => {});
+
+      unsubAdminRooms = onSnapshot(collection(db, "rooms"), (snap) => {
+        adminRooms = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        if (document.getElementById("view-admin").classList.contains("active")) {
+          renderAdminPanel();
+        }
+      }, () => {});
+
+      unsubAdminReports = onSnapshot(collection(db, "reports"), (snap) => {
+        adminReports = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        const openCount = adminReports.filter(r => r.status !== "resolved").length;
+        const badge = document.getElementById("devReportCount");
+        badge.textContent = openCount > 9 ? "9+" : String(openCount);
+        badge.classList.toggle("show", openCount > 0);
+        if (document.getElementById("view-admin").classList.contains("active")) {
+          renderAdminPanel();
+        }
+      }, () => {});
     }
 
     function updateBellBadge() {
@@ -1559,18 +2037,25 @@
         const commentsCount = item.commentsCount || 0;
 
         return `
-          <article class="listing-card">
+          <article class="listing-card ${item.pinned ? 'pinned-card' : ''}">
             <div class="card-top">
               <div class="author-meta">
                 <div class="avatar">${escapeHtml((item.ownerName || "م")[0])}</div>
-                <div>
-                  <div class="author-name">${escapeHtml(item.ownerName)} ${isMine ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}</div>
+                <div style="min-width:0;">
+                  <div class="author-name">
+                    <span>${escapeHtml(item.ownerName)}</span>
+                    ${verifiedBadgeHtml(item.ownerId)}
+                    ${isMine ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}
+                  </div>
                   <div class="author-sub">${escapeHtml(item.city || "غير محدد")} • ${timeAgo(item.createdAtMs)} • ${tierLabel(item.tier)}</div>
                 </div>
               </div>
-              <span class="tag-badge ${item.openToOffers ? 'tag-open' : 'tag-specific'}">
-                ${item.openToOffers ? 'مفتوح للعروض' : 'يبحث عن محدد'}
-              </span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                ${item.pinned ? '<span class="tag-badge tag-specific">مثبّت</span>' : ''}
+                <span class="tag-badge ${item.openToOffers ? 'tag-open' : 'tag-specific'}">
+                  ${item.openToOffers ? 'مفتوح للعروض' : 'يبحث عن محدد'}
+                </span>
+              </div>
             </div>
 
             ${item.photo ? `<img src="${item.photo}" class="listing-thumb" alt="">` : ''}
@@ -1601,6 +2086,14 @@
                   </svg>
                   استفسار ${commentsCount > 0 ? `(${commentsCount})` : ''}
                 </button>
+
+                ${!isMine ? `
+                  <button class="engage-btn" title="إبلاغ عن مخالفة" onclick="openReportSheet('${item.id}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>
+                    </svg>
+                  </button>
+                ` : ''}
               </div>
 
               ${isMine
@@ -1751,30 +2244,35 @@
       }
 
       const conf = room.confirmations || {};
+      const sharedPhones = room.sharedPhones || {};
       const total = room.participants.length;
       const done = room.participants.filter(p => conf[p.uid]).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
       const isComplete = room.status === "completed" || done === total;
       const iConfirmed = Boolean(conf[currentUser.uid]);
+      const myPhoneShared = Boolean(sharedPhones[currentUser.uid]);
 
       const membersHtml = room.participants.map((p, i) => {
         const isMe = p.uid === currentUser.uid;
         const confirmed = Boolean(conf[p.uid]);
-        const digits = cleanDigits(p.phone);
+        const visiblePhone = sharedPhones[p.uid] || p.phone || "";
+        const digits = cleanDigits(visiblePhone);
         return `
           <div class="step-item">
             <div class="step-index ${confirmed ? 'me' : ''}">${confirmed ? '✓' : (i + 1)}</div>
             <div style="flex:1;">
-              <div style="font-size:0.84rem; font-weight:700;">
-                ${escapeHtml(p.name)} ${isMe ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}
+              <div style="font-size:0.84rem; font-weight:700; display:flex; align-items:center; gap:4px;">
+                <span>${escapeHtml(p.name)}</span>
+                ${verifiedBadgeHtml(p.uid)}
+                ${isMe ? '<span style="color:var(--accent-forest); font-size:0.72rem;">(أنت)</span>' : ''}
               </div>
               <div style="font-size:0.77rem; color:var(--ink-secondary);">${escapeHtml(p.offer)}</div>
-              ${!isMe && p.phone ? `
+              ${!isMe ? (visiblePhone ? `
                 <div class="contact-chips">
                   <a class="contact-link contact-wa" href="https://wa.me/${digits}" target="_blank" rel="noopener">واتساب</a>
-                  <a class="contact-link contact-tel" href="tel:${escapeHtml(p.phone)}">${escapeHtml(p.phone)}</a>
+                  <a class="contact-link contact-tel" href="tel:${escapeHtml(visiblePhone)}">${escapeHtml(visiblePhone)}</a>
                 </div>
-              ` : ''}
+              ` : `<div style="font-size:0.71rem; color:var(--ink-tertiary); margin-top:4px;">لم يشارك رقم هاتفه بعد — تواصل معه بالمحادثة أدناه</div>`) : ''}
             </div>
             <span class="tag-badge ${confirmed ? 'tag-specific' : 'tag-neutral'}">
               ${confirmed ? 'تم التأكيد' : 'بالانتظار'}
@@ -1782,6 +2280,16 @@
           </div>
         `;
       }).join("");
+
+      const phoneShareBanner = myPhoneShared
+        ? `<div class="privacy-share-box">
+             <span style="font-size:0.75rem; color:var(--accent-forest); font-weight:600;">رقمك ظاهر لأطراف هذه الغرفة فقط</span>
+             <button class="btn btn-xs btn-ghost" onclick="toggleMyPhoneInRoom(false)">إخفاء رقمي</button>
+           </div>`
+        : `<div class="privacy-share-box">
+             <div style="font-size:0.75rem; color:var(--ink-secondary);">رقمك مخفي لحماية خصوصيتك</div>
+             <button class="btn btn-xs btn-forest" onclick="toggleMyPhoneInRoom(true)">مشاركة رقمي هنا</button>
+           </div>`;
 
       const msgsHtml = activeRoomMessages.length
         ? activeRoomMessages.map(m => {
@@ -1810,7 +2318,9 @@
           </div>
 
           <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
-          <div style="margin-bottom:14px;">${membersHtml}</div>
+          <div style="margin-bottom:12px;">${membersHtml}</div>
+
+          ${phoneShareBanner}
 
           ${isComplete
             ? `<div style="background:var(--accent-forest-soft); color:var(--accent-forest); padding:12px; border-radius:14px; text-align:center; font-size:0.83rem; font-weight:600;">اكتمل تأكيد جميع الأطراف بنجاح بدون أي نقود.</div>`
@@ -1821,7 +2331,7 @@
 
           <div class="chat-box" id="roomChatBox">${msgsHtml}</div>
           <div class="chat-input-row">
-            <input type="text" class="text-input" id="chatInput" placeholder="اكتب رسالة فورية..." onkeydown="if(event.key==='Enter') sendRoomMsg()">
+            <input type="text" class="text-input" id="chatInput" maxlength="1000" placeholder="اكتب رسالة فورية..." onkeydown="if(event.key==='Enter') sendRoomMsg()">
             <button class="btn btn-dark" onclick="sendRoomMsg()">إرسال</button>
           </div>
         </div>
@@ -1842,14 +2352,19 @@
 
       box.innerHTML = activeComments.map(c => {
         const isOwner = listing && c.authorId === listing.ownerId;
+        const canDel = isDeveloper() || (currentUser && c.authorId === currentUser.uid);
         return `
           <div class="comment-item">
             <div class="comment-head">
-              <div>
+              <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                 <strong>${escapeHtml(c.authorName)}</strong>
-                ${isOwner ? '<span class="tag-badge tag-specific" style="padding:2px 7px; font-size:0.66rem; margin-right:4px;">صاحب العرض</span>' : ''}
+                ${verifiedBadgeHtml(c.authorId)}
+                ${isOwner ? '<span class="tag-badge tag-specific" style="padding:2px 7px; font-size:0.66rem;">صاحب العرض</span>' : ''}
               </div>
-              <span style="color:var(--ink-tertiary); font-size:0.7rem;">${timeAgo(c.createdAtMs)}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--ink-tertiary); font-size:0.7rem;">${timeAgo(c.createdAtMs)}</span>
+                ${canDel ? `<button style="border:none; background:none; color:var(--accent-clay); font-family:inherit; font-size:0.7rem; font-weight:600; cursor:pointer;" onclick="deleteCommentItem('${c.id}')">حذف</button>` : ''}
+              </div>
             </div>
             <div class="comment-body">${escapeHtml(c.text)}</div>
           </div>
@@ -1881,13 +2396,14 @@
       const av = document.getElementById("profileAvatar");
       if (userProfile.photoURL) av.innerHTML = `<img src="${escapeHtml(userProfile.photoURL)}" alt="">`;
       else av.textContent = (userProfile.name || "أ")[0];
-      document.getElementById("profileName").textContent = userProfile.name;
+      document.getElementById("profileName").innerHTML = `<span>${escapeHtml(userProfile.name)}</span> ${verifiedBadgeHtml(currentUser ? currentUser.uid : "")}`;
       document.getElementById("profileMeta").textContent = `${userProfile.city || "غير محدد"} • ${userProfile.phone}`;
     }
 
     function renderProfile() {
       if (!currentUser) return;
       renderProfileHeader();
+      updateDeveloperChrome();
       const mine = listings.filter(l => l.ownerId === currentUser.uid);
       const doneRooms = rooms.filter(r => r.status === "completed").length;
       const activeRooms = rooms.filter(r => r.status !== "completed").length;
@@ -1918,7 +2434,436 @@
     }
 
     // =========================================================================
-    // INTERACTIONS
+    // DEVELOPER PANEL RENDERING & ACTIONS
+    // =========================================================================
+    function openAdminPanel(tab = null) {
+      if (!isDeveloper()) {
+        showToast("هذه النافذة مخصصة للمطور فقط");
+        return;
+      }
+      if (tab) adminTab = tab;
+      adminConfigDraft = {
+        announcement: appConfig.announcement || "",
+        announcementActive: Boolean(appConfig.announcementActive),
+        maintenanceMode: Boolean(appConfig.maintenanceMode),
+        maintenanceMsg: appConfig.maintenanceMsg || "نقوم حالياً بتحديث وتحسين التطبيق، سنعود للعمل خلال دقائق.",
+        latestVersion: appConfig.latestVersion || APP_VERSION,
+        updateUrl: appConfig.updateUrl || ""
+      };
+      document.getElementById("adminAppVerLabel").textContent = APP_VERSION;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-admin").classList.add("active");
+
+      const tabOrder = ["overview", "listings", "users", "control"];
+      document.querySelectorAll("#adminTabsSeg .seg-btn").forEach((b, i) => {
+        b.classList.toggle("active", tabOrder[i] === adminTab);
+      });
+      renderAdminPanel();
+    }
+
+    function setAdminTab(tab, btn) {
+      adminTab = tab;
+      document.querySelectorAll("#adminTabsSeg .seg-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tab === "control" && !adminConfigDraft) {
+        adminConfigDraft = {
+          announcement: appConfig.announcement || "",
+          announcementActive: Boolean(appConfig.announcementActive),
+          maintenanceMode: Boolean(appConfig.maintenanceMode),
+          maintenanceMsg: appConfig.maintenanceMsg || "",
+          latestVersion: appConfig.latestVersion || APP_VERSION,
+          updateUrl: appConfig.updateUrl || ""
+        };
+      }
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const body = document.getElementById("adminPanelBody");
+      if (!body || !isDeveloper()) return;
+
+      const dayAgo = Date.now() - 86400000;
+      const newUsersToday = adminUsers.filter(u => (u.updatedAtMs || 0) >= dayAgo).length;
+      const pinnedCount = listings.filter(l => l.pinned).length;
+      const completedRooms = adminRooms.filter(r => r.status === "completed").length;
+      const openReports = adminReports.filter(r => r.status !== "resolved");
+
+      if (adminTab === "overview") {
+        body.innerHTML = `
+          <div class="admin-stat-grid">
+            <div class="admin-stat-card">
+              <div class="admin-stat-num">${adminUsers.length}</div>
+              <div class="admin-stat-label">إجمالي المستخدمين</div>
+              <div class="admin-stat-sub">نشطون آخر 24 س: ${newUsersToday}</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="admin-stat-num" style="color:var(--accent-forest);">${listings.length}</div>
+              <div class="admin-stat-label">العروض النشطة</div>
+              <div class="admin-stat-sub">مثبّتة: ${pinnedCount}</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="admin-stat-num">${adminRooms.length}</div>
+              <div class="admin-stat-label">غرف الاتفاق</div>
+              <div class="admin-stat-sub">مكتملة: ${completedRooms}</div>
+            </div>
+            <div class="admin-stat-card" style="${openReports.length > 0 ? 'border-color:rgba(200,82,46,0.45);' : ''}">
+              <div class="admin-stat-num" style="color:${openReports.length > 0 ? 'var(--accent-clay)' : 'var(--ink-primary)'};">${openReports.length}</div>
+              <div class="admin-stat-label">بلاغات مفتوحة</div>
+              <div class="admin-stat-sub">الإجمالي: ${adminReports.length}</div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>إدارة الغرف وتنظيف غرف الاختبار</h2>
+            <span>${adminRooms.length} غرفة</span>
+          </div>
+
+          ${adminRooms.length === 0
+            ? `<div class="empty-box" style="padding:24px;"><p style="font-size:0.82rem;">لا توجد غرف اتفاق حالياً.</p></div>`
+            : adminRooms.slice(0, 20).map(r => `
+                <div class="admin-item-card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                    <div>
+                      <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(r.title || "غرفة")}</div>
+                      <div style="font-size:0.74rem; color:var(--ink-secondary); margin-top:2px;">
+                        ${(r.participants || []).map(p => escapeHtml(p.name)).join(" • ")}
+                      </div>
+                      <div style="font-size:0.71rem; color:var(--ink-tertiary); margin-top:3px;">
+                        ${r.status === "completed" ? "مكتملة" : "نشطة"} • ${timeAgo(r.updatedAtMs)}
+                      </div>
+                    </div>
+                    <button class="btn btn-xs btn-danger" onclick="adminDeleteRoom('${r.id}')">حذف الغرفة</button>
+                  </div>
+                </div>
+              `).join("")
+          }
+        `;
+        return;
+      }
+
+      if (adminTab === "listings") {
+        const q = normAr(adminSearchListings);
+        const filteredListings = listings.filter(l => {
+          if (!q) return true;
+          return normAr(l.title + " " + l.ownerName + " " + l.city).includes(q);
+        });
+
+        body.innerHTML = `
+          <div class="section-head">
+            <h2>صندوق البلاغات (${openReports.length})</h2>
+            <span>شكاوى المستخدمين</span>
+          </div>
+
+          ${openReports.length === 0
+            ? `<div class="admin-item-card" style="text-align:center; font-size:0.8rem; color:var(--ink-secondary);">لا توجد بلاغات مفتوحة حالياً — المجتمع نظيف!</div>`
+            : openReports.map(rep => `
+                <div class="admin-item-card" style="border-right:3px solid var(--accent-clay);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <strong style="font-size:0.85rem;">${escapeHtml(rep.listingTitle || "عرض")}</strong>
+                    <span style="font-size:0.7rem; color:var(--ink-tertiary);">${timeAgo(rep.createdAtMs)}</span>
+                  </div>
+                  <div style="font-size:0.78rem; color:var(--accent-clay); margin-top:4px; font-weight:600;">السبب: ${escapeHtml(rep.reason)}</div>
+                  <div style="font-size:0.73rem; color:var(--ink-secondary); margin-top:3px;">
+                    المبلّغ: ${escapeHtml(rep.reporterName)} • صاحب العرض: ${escapeHtml(rep.targetOwnerName || "غير معروف")}
+                  </div>
+                  <div class="admin-item-actions">
+                    ${rep.listingId ? `<button class="btn btn-xs btn-danger" onclick="adminDeleteListing('${rep.listingId}', '${rep.id}')">حذف العرض</button>` : ''}
+                    ${rep.targetOwnerId && rep.targetOwnerId !== currentUser.uid ? `<button class="btn btn-xs btn-amber" onclick="adminToggleBan('${rep.targetOwnerId}', true)">حظر صاحب العرض</button>` : ''}
+                    <button class="btn btn-xs btn-ghost" onclick="adminResolveReport('${rep.id}')">إغلاق البلاغ</button>
+                  </div>
+                </div>
+              `).join("")
+          }
+
+          <div class="section-head" style="margin-top:16px;">
+            <h2>كل العروض النشطة</h2>
+            <span id="adminListingsCount">${filteredListings.length} عرض</span>
+          </div>
+
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="adminSearchListingsInput" value="${escapeHtml(adminSearchListings)}" placeholder="ابحث في العروض بالاسم أو العنوان..." oninput="setAdminListingsSearch(this.value)">
+          </div>
+
+          <div id="adminListingsItems">${buildAdminListingsHtml()}</div>
+        `;
+        return;
+      }
+
+      if (adminTab === "users") {
+        const q = normAr(adminSearchUsers);
+        const filteredUsers = adminUsers.filter(u => {
+          if (!q) return true;
+          return normAr((u.name || "") + " " + (u.phone || "") + " " + (u.email || "") + " " + (u.city || "")).includes(q);
+        });
+
+        body.innerHTML = `
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="adminSearchUsersInput" value="${escapeHtml(adminSearchUsers)}" placeholder="ابحث بالاسم، الهاتف، البريد، أو المدينة..." oninput="setAdminUsersSearch(this.value)">
+          </div>
+
+          <div class="section-head">
+            <h2>المستخدمون المسجلون</h2>
+            <span id="adminUsersCount">${filteredUsers.length} حساب</span>
+          </div>
+
+          <div id="adminUsersItems">${buildAdminUsersHtml()}</div>
+        `;
+        return;
+      }
+
+      if (adminTab === "control") {
+        const d = adminConfigDraft || appConfig;
+        body.innerHTML = `
+          <div class="admin-item-card">
+            <h3 style="font-size:0.9rem; font-weight:700; margin-bottom:10px;">1. شريط الإعلان العام (Broadcast)</h3>
+            <div class="switch-row" onclick="toggleDraftFlag('announcementActive')">
+              <div>
+                <div style="font-size:0.83rem; font-weight:600;">تفعيل شريط الإعلان للجميع</div>
+                <div style="font-size:0.72rem; color:var(--ink-secondary);">يظهر فورياً أعلى الساحة لكل المستخدمين</div>
+              </div>
+              <div class="switch-track ${d.announcementActive ? 'on' : ''}"><div class="switch-thumb"></div></div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>نص الإعلان</label>
+              <textarea class="text-area" id="cfgAnnouncement" rows="2" placeholder="مثال: أهلاً بكم في تطبيق دائرة! تذكروا أن التبادل مجاني بدون نقود." oninput="setDraftField('announcement', this.value)">${escapeHtml(d.announcement || "")}</textarea>
+            </div>
+          </div>
+
+          <div class="admin-item-card">
+            <h3 style="font-size:0.9rem; font-weight:700; margin-bottom:10px;">2. إشعار التحديث الجديد (APK)</h3>
+            <div class="field">
+              <label>رقم آخر إصدار متاح <small>الحالي: ${APP_VERSION}</small></label>
+              <input type="text" class="text-input" id="cfgLatestVer" dir="ltr" style="text-align:left;" value="${escapeHtml(d.latestVersion || APP_VERSION)}" placeholder="مثال: 1.2.0" oninput="setDraftField('latestVersion', this.value)">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>رابط تحميل التحديث الجديد</label>
+              <input type="url" class="text-input" id="cfgUpdateUrl" dir="ltr" style="text-align:left;" value="${escapeHtml(d.updateUrl || "")}" placeholder="https://..." oninput="setDraftField('updateUrl', this.value)">
+            </div>
+          </div>
+
+          <div class="admin-item-card" style="${d.maintenanceMode ? 'border-color:rgba(200,82,46,0.45);' : ''}">
+            <h3 style="font-size:0.9rem; font-weight:700; margin-bottom:10px;">3. وضع الصيانة الطارئة</h3>
+            <div class="switch-row" onclick="toggleDraftFlag('maintenanceMode')">
+              <div>
+                <div style="font-size:0.83rem; font-weight:600; color:${d.maintenanceMode ? 'var(--accent-clay)' : 'var(--ink-primary)'};">إغلاق التطبيق مؤقتاً للمستخدمين</div>
+                <div style="font-size:0.72rem; color:var(--ink-secondary);">يظل مفتوحاً لك كمطور فقط للاختبار</div>
+              </div>
+              <div class="switch-track ${d.maintenanceMode ? 'on-danger' : ''}"><div class="switch-thumb"></div></div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>رسالة الصيانة الظاهرة للناس</label>
+              <textarea class="text-area" id="cfgMaintMsg" rows="2" oninput="setDraftField('maintenanceMsg', this.value)">${escapeHtml(d.maintenanceMsg || "")}</textarea>
+            </div>
+          </div>
+
+          <button class="btn btn-forest btn-full" id="saveAppConfigBtn" onclick="saveAppConfig()">حفظ وتطبيق الإعدادات فوراً</button>
+        `;
+      }
+    }
+
+    function buildAdminListingsHtml() {
+      const q = normAr(adminSearchListings);
+      const filteredListings = listings.filter(l => {
+        if (!q) return true;
+        return normAr(l.title + " " + l.ownerName + " " + l.city).includes(q);
+      });
+      const countEl = document.getElementById("adminListingsCount");
+      if (countEl) countEl.textContent = `${filteredListings.length} عرض`;
+      if (!filteredListings.length) {
+        return `<div class="empty-box" style="padding:20px;"><p style="font-size:0.8rem;">لا توجد عروض مطابقة للبحث.</p></div>`;
+      }
+      return filteredListings.map(item => `
+        <div class="admin-item-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div style="font-size:0.88rem; font-weight:700;">${escapeHtml(item.title)}</div>
+              <div style="font-size:0.74rem; color:var(--ink-secondary); margin-top:2px;">
+                ${escapeHtml(item.ownerName)} • ${escapeHtml(item.city || "غير محدد")} • ${timeAgo(item.createdAtMs)}
+              </div>
+            </div>
+            ${item.pinned ? '<span class="tag-badge tag-specific">مثبّت</span>' : ''}
+          </div>
+          <div class="admin-item-actions">
+            <button class="btn btn-xs ${item.pinned ? 'btn-ghost' : 'btn-forest'}" onclick="adminTogglePin('${item.id}', ${!item.pinned})">
+              ${item.pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}
+            </button>
+            <button class="btn btn-xs btn-ghost" onclick="openCommentsSheet('${item.id}')">التعليقات (${item.commentsCount || 0})</button>
+            <button class="btn btn-xs btn-danger" onclick="adminDeleteListing('${item.id}')">حذف فوري</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function buildAdminUsersHtml() {
+      const q = normAr(adminSearchUsers);
+      const filteredUsers = adminUsers.filter(u => {
+        if (!q) return true;
+        return normAr((u.name || "") + " " + (u.phone || "") + " " + (u.email || "") + " " + (u.city || "")).includes(q);
+      });
+      const countEl = document.getElementById("adminUsersCount");
+      if (countEl) countEl.textContent = `${filteredUsers.length} حساب`;
+      if (!filteredUsers.length) {
+        return `<div class="empty-box" style="padding:20px;"><p style="font-size:0.8rem;">لا يوجد مستخدمون مطابقون للبحث.</p></div>`;
+      }
+      return filteredUsers.map(u => {
+        const uid = u.uid || u.id;
+        const isSelf = uid === currentUser.uid;
+        const isVer = Boolean(u.verified) || isUserVerified(uid);
+        const isBan = Boolean(u.banned);
+        const digits = cleanDigits(u.phone);
+        return `
+          <div class="admin-item-card" style="${isBan ? 'border-color:rgba(200,82,46,0.45);' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:0.88rem; font-weight:700; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span>${escapeHtml(u.name || "بدون اسم")}</span>
+                  ${isVer ? verifiedBadgeHtml(uid) : ''}
+                  ${isSelf ? '<span class="tag-badge tag-specific" style="padding:2px 7px; font-size:0.65rem;">المطور</span>' : ''}
+                  ${isBan ? '<span class="tag-badge tag-open" style="padding:2px 7px; font-size:0.65rem;">محظور</span>' : ''}
+                </div>
+                <div style="font-size:0.74rem; color:var(--ink-secondary); margin-top:3px; word-break:break-all;">
+                  ${escapeHtml(u.email || "بدون بريد")} • ${escapeHtml(u.city || "غير محدد")}
+                </div>
+                ${u.phone ? `
+                  <div class="contact-chips">
+                    <a class="contact-link contact-wa" href="https://wa.me/${digits}" target="_blank" rel="noopener">واتساب</a>
+                    <a class="contact-link contact-tel" href="tel:${escapeHtml(u.phone)}">${escapeHtml(u.phone)}</a>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+            <div class="admin-item-actions">
+              <button class="btn btn-xs ${isVer ? 'btn-ghost' : 'btn-forest'}" onclick="adminToggleVerify('${uid}', ${!isVer})">
+                ${isVer ? 'إلغاء التوثيق' : 'توثيق الحساب'}
+              </button>
+              ${!isSelf ? `
+                <button class="btn btn-xs ${isBan ? 'btn-dark' : 'btn-danger'}" onclick="adminToggleBan('${uid}', ${!isBan})">
+                  ${isBan ? 'فك الحظر' : 'حظر المستخدم'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setAdminListingsSearch(val) {
+      adminSearchListings = val;
+      const box = document.getElementById("adminListingsItems");
+      if (box) box.innerHTML = buildAdminListingsHtml();
+    }
+
+    function setAdminUsersSearch(val) {
+      adminSearchUsers = val;
+      const box = document.getElementById("adminUsersItems");
+      if (box) box.innerHTML = buildAdminUsersHtml();
+    }
+
+    function setDraftField(key, val) {
+      if (!adminConfigDraft) return;
+      adminConfigDraft[key] = val;
+    }
+
+    function toggleDraftFlag(key) {
+      if (!adminConfigDraft) return;
+      adminConfigDraft[key] = !adminConfigDraft[key];
+      renderAdminPanel();
+    }
+
+    async function saveAppConfig() {
+      if (!isDeveloper() || !adminConfigDraft) return;
+      const btn = document.getElementById("saveAppConfigBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "جاري الحفظ..."; }
+
+      try {
+        await setDoc(doc(db, "app_config", "public"), {
+          announcement: (adminConfigDraft.announcement || "").trim(),
+          announcementActive: Boolean(adminConfigDraft.announcementActive),
+          maintenanceMode: Boolean(adminConfigDraft.maintenanceMode),
+          maintenanceMsg: (adminConfigDraft.maintenanceMsg || "").trim() || "نقوم حالياً بتحديث وتحسين التطبيق، سنعود للعمل خلال دقائق.",
+          latestVersion: (adminConfigDraft.latestVersion || APP_VERSION).trim(),
+          updateUrl: (adminConfigDraft.updateUrl || "").trim(),
+          updatedAtMs: Date.now()
+        }, { merge: true });
+        showToast("تم تطبيق إعدادات التحكم عن بُعد بنجاح");
+      } catch (err) {
+        showToast("تعذر حفظ الإعدادات — تأكد من نشر firestore.rules الجديدة");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "حفظ وتطبيق الإعدادات فوراً"; }
+      }
+    }
+
+    async function adminTogglePin(listingId, pinnedState) {
+      if (!isDeveloper()) return;
+      try {
+        await updateDoc(doc(db, "listings", listingId), { pinned: pinnedState });
+        showToast(pinnedState ? "تم تثبيت العرض في الأعلى" : "تم إلغاء التثبيت");
+      } catch (err) {
+        showToast("تعذر تعديل التثبيت");
+      }
+    }
+
+    async function adminDeleteListing(listingId, reportId = null) {
+      if (!isDeveloper()) return;
+      try {
+        await deleteDoc(doc(db, "listings", listingId));
+        if (reportId) {
+          await updateDoc(doc(db, "reports", reportId), { status: "resolved" }).catch(() => {});
+        }
+        showToast("تم حذف العرض بنجاح");
+      } catch (err) {
+        showToast("تعذر حذف العرض");
+      }
+    }
+
+    async function adminToggleVerify(uid, shouldVerify) {
+      if (!isDeveloper()) return;
+      try {
+        await updateDoc(doc(db, "users", uid), { verified: shouldVerify, updatedAtMs: Date.now() });
+        await setDoc(doc(db, "app_config", "public"), {
+          verifiedUids: shouldVerify ? arrayUnion(uid) : arrayRemove(uid)
+        }, { merge: true });
+        showToast(shouldVerify ? "تم توثيق الحساب بنجاح" : "تم إلغاء توثيق الحساب");
+      } catch (err) {
+        showToast("تعذر تحديث حالة التوثيق");
+      }
+    }
+
+    async function adminToggleBan(uid, shouldBan) {
+      if (!isDeveloper() || uid === currentUser.uid) return;
+      try {
+        await updateDoc(doc(db, "users", uid), { banned: shouldBan, updatedAtMs: Date.now() });
+        showToast(shouldBan ? "تم حظر المستخدم ومنعه من الدخول" : "تم فك الحظر عن المستخدم");
+      } catch (err) {
+        showToast("تعذر تحديث حالة الحظر");
+      }
+    }
+
+    async function adminResolveReport(reportId) {
+      if (!isDeveloper()) return;
+      try {
+        await updateDoc(doc(db, "reports", reportId), { status: "resolved" });
+        showToast("تم إغلاق البلاغ");
+      } catch (err) {
+        showToast("تعذر إغلاق البلاغ");
+      }
+    }
+
+    async function adminDeleteRoom(roomId) {
+      if (!isDeveloper()) return;
+      try {
+        await deleteDoc(doc(db, "rooms", roomId));
+        showToast("تم حذف الغرفة بنجاح");
+      } catch (err) {
+        showToast("تعذر حذف الغرفة");
+      }
+    }
+
+    // =========================================================================
+    // USER INTERACTIONS (INTEREST, COMMENTS, REPORTS, ROOMS)
     // =========================================================================
     async function toggleInterested(listingId) {
       const item = listings.find(l => l.id === listingId);
@@ -1937,7 +2882,7 @@
           }
         }
       } catch (err) {
-        showToast("تعذر تحديث الاهتمام — تأكد من قواعد Firestore");
+        showToast("تعذر تحديث الاهتمام");
       }
     }
 
@@ -1963,8 +2908,14 @@
 
     async function postComment() {
       const inp = document.getElementById("commentInput");
-      const text = inp.value.trim();
+      const text = inp.value.trim().slice(0, 600);
       if (!text || !activeCommentsListingId || !currentUser) return;
+
+      if (Date.now() - lastCommentAt < 2500) {
+        showToast("انتظر لحظة قبل إرسال تعليق آخر");
+        return;
+      }
+      lastCommentAt = Date.now();
 
       const listing = listings.find(l => l.id === activeCommentsListingId);
       inp.value = "";
@@ -1985,6 +2936,66 @@
         }
       } catch (err) {
         showToast("تعذر إرسال الاستفسار");
+      }
+    }
+
+    async function deleteCommentItem(commentId) {
+      if (!activeCommentsListingId || !commentId) return;
+      try {
+        await deleteDoc(doc(db, "listings", activeCommentsListingId, "comments", commentId));
+        await updateDoc(doc(db, "listings", activeCommentsListingId), { commentsCount: increment(-1) }).catch(() => {});
+        showToast("تم حذف التعليق");
+      } catch (err) {
+        showToast("تعذر حذف التعليق");
+      }
+    }
+
+    function openReportSheet(listingId) {
+      const item = listings.find(l => l.id === listingId);
+      if (!item) return;
+      activeReportListingId = listingId;
+      document.getElementById("reportSubtitle").textContent = item.title;
+      document.getElementById("reportReasonInput").value = "";
+      document.querySelectorAll("#reportReasonPills .pill").forEach(p => p.classList.remove("active"));
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("reportSheet").classList.add("open");
+    }
+
+    function pickReportReason(reasonText, btn) {
+      document.querySelectorAll("#reportReasonPills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("reportReasonInput").value = reasonText;
+    }
+
+    async function submitListingReport() {
+      const item = listings.find(l => l.id === activeReportListingId);
+      const reason = document.getElementById("reportReasonInput").value.trim().slice(0, 500);
+      if (!item || !currentUser || reason.length < 2) {
+        showToast("اختر أو اكتب سبب البلاغ أولاً");
+        return;
+      }
+
+      const btn = document.getElementById("submitReportBtn");
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "reports"), {
+          reporterId: currentUser.uid,
+          reporterName: userProfile ? userProfile.name : "مستخدم",
+          listingId: item.id,
+          listingTitle: item.title,
+          targetOwnerId: item.ownerId,
+          targetOwnerName: item.ownerName || "مستخدم",
+          reason,
+          status: "open",
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+        closeAllSheets();
+        showToast("تم إرسال البلاغ — شكراً لمساهمتك في أمان دائرة");
+      } catch (err) {
+        showToast("تعذر إرسال البلاغ");
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -2031,7 +3042,8 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + name).classList.add("active");
-      document.getElementById("nav-" + name).classList.add("active");
+      const navEl = document.getElementById("nav-" + name);
+      if (navEl) navEl.classList.add("active");
 
       if (name === "loops") document.getElementById("dot-loops").classList.remove("show");
       if (name === "room") document.getElementById("dot-room").classList.remove("show");
@@ -2067,15 +3079,15 @@
     }
 
     async function saveEditedProfile() {
-      const name = document.getElementById("editName").value.trim();
-      const phone = document.getElementById("editPhone").value.trim();
-      const city = document.getElementById("editCity").value.trim() || "غير محدد";
+      const name = document.getElementById("editName").value.trim().slice(0, 80);
+      const phone = document.getElementById("editPhone").value.trim().slice(0, 30);
+      const city = (document.getElementById("editCity").value.trim() || "غير محدد").slice(0, 60);
       if (!name || cleanDigits(phone).length < 8) {
         showToast("تأكد من كتابة الاسم ورقم الهاتف");
         return;
       }
       try {
-        await setDoc(doc(db, "users", currentUser.uid), { name, phone, city, updatedAtMs: Date.now() }, { merge: true });
+        await updateDoc(doc(db, "users", currentUser.uid), { name, phone, city, updatedAtMs: Date.now() });
         userProfile = { ...userProfile, name, phone, city };
         localStorage.setItem("daira_cached_profile", JSON.stringify(userProfile));
         renderProfile();
@@ -2088,11 +3100,12 @@
 
     function closeAllSheets() {
       document.getElementById("backdrop").classList.remove("open");
-      ["composerSheet", "proposeSheet", "commentsSheet", "notifsSheet", "editProfileSheet"].forEach(id => {
+      ["composerSheet", "proposeSheet", "commentsSheet", "notifsSheet", "editProfileSheet", "reportSheet"].forEach(id => {
         document.getElementById(id).classList.remove("open");
       });
       if (unsubComments) { unsubComments(); unsubComments = null; }
       activeCommentsListingId = null;
+      activeReportListingId = null;
     }
 
     function setFormType(t, btn) {
@@ -2133,12 +3146,17 @@
 
     async function publishListing() {
       if (!currentUser || !userProfile) return;
-      const title = document.getElementById("inputTitle").value.trim();
-      const desc = document.getElementById("inputDesc").value.trim();
-      const needVal = document.getElementById("inputNeed").value.trim();
+      const title = document.getElementById("inputTitle").value.trim().slice(0, 160);
+      const desc = document.getElementById("inputDesc").value.trim().slice(0, 1500);
+      const needVal = document.getElementById("inputNeed").value.trim().slice(0, 160);
 
       if (!title) {
         showToast("اكتب الحاجة أو المهارة العندك أولاً");
+        return;
+      }
+
+      if (!isDeveloper() && Date.now() - lastPublishAt < 15000) {
+        showToast("انتظر 15 ثانية قبل نشر عرض جديد");
         return;
       }
 
@@ -2162,10 +3180,12 @@
           interestedIds: [],
           commentsCount: 0,
           status: "active",
+          pinned: false,
           createdAt: serverTimestamp(),
           createdAtMs: Date.now()
         });
 
+        lastPublishAt = Date.now();
         document.getElementById("inputTitle").value = "";
         document.getElementById("inputDesc").value = "";
         document.getElementById("inputNeed").value = "";
@@ -2230,7 +3250,7 @@
 
         <div class="field" style="margin-top:10px;">
           <label>أو اكتب عرضك المقترح مباشرة</label>
-          <input type="text" class="text-input" id="quickOfferInput" placeholder="اكتب ما ستقدمه في المقابل...">
+          <input type="text" class="text-input" id="quickOfferInput" maxlength="160" placeholder="اكتب ما ستقدمه في المقابل...">
         </div>
 
         <button class="btn btn-dark btn-full" onclick="submitQuickProposal('${target.id}')">فتح غرفة اتفاق وإرسال العرض</button>
@@ -2252,13 +3272,8 @@
       submitProposal(targetId, val);
     }
 
-    async function fetchUserPhone(uid) {
-      try {
-        const s = await getDoc(doc(db, "users", uid));
-        return s.exists() ? (s.data().phone || "") : "";
-      } catch { return ""; }
-    }
-
+    // V1 PRIVACY FIX: No cross-user reads of /users/{otherUid}.
+    // Creator shares only their own phone; recipient chooses when to share inside the room.
     async function submitProposal(targetId, myOfferText) {
       const target = listings.find(l => l.id === targetId);
       if (!target || !currentUser || !userProfile) return;
@@ -2267,7 +3282,6 @@
       showToast("جاري فتح غرفة الاتفاق...");
 
       try {
-        const targetPhone = await fetchUserPhone(target.ownerId);
         const introText = `السلام عليكم، اقترحت مقايضة «${myOfferText}» مقابل «${target.title}».`;
 
         const roomRef = await addDoc(collection(db, "rooms"), {
@@ -2275,9 +3289,10 @@
           type: "direct",
           participantIds: [currentUser.uid, target.ownerId],
           participants: [
-            { uid: currentUser.uid, name: userProfile.name, phone: userProfile.phone, offer: myOfferText },
-            { uid: target.ownerId, name: target.ownerName, phone: targetPhone, offer: target.title }
+            { uid: currentUser.uid, name: userProfile.name, offer: myOfferText },
+            { uid: target.ownerId, name: target.ownerName, offer: target.title }
           ],
+          sharedPhones: { [currentUser.uid]: userProfile.phone || "" },
           confirmations: { [currentUser.uid]: false, [target.ownerId]: false },
           lastMessage: introText,
           status: "active",
@@ -2310,16 +3325,15 @@
 
     async function startRoomFromLoop(loopId) {
       const loop = discoveredLoops.find(l => l.id === loopId);
-      if (!loop || !currentUser) return;
+      if (!loop || !currentUser || !userProfile) return;
 
       showToast("جاري إنشاء غرفة الدائرة...");
       try {
-        const participants = await Promise.all(loop.nodes.map(async n => ({
+        const participants = loop.nodes.map(n => ({
           uid: n.uid,
           name: n.name,
-          phone: n.isMe ? userProfile.phone : await fetchUserPhone(n.uid),
           offer: n.offer
-        })));
+        }));
 
         const confirmations = {};
         participants.forEach(p => { confirmations[p.uid] = false; });
@@ -2329,6 +3343,7 @@
           type: "loop",
           participantIds: participants.map(p => p.uid),
           participants,
+          sharedPhones: { [currentUser.uid]: userProfile.phone || "" },
           confirmations,
           lastMessage: "تم فتح غرفة الدائرة للتنسيق",
           status: "active",
@@ -2346,6 +3361,19 @@
         switchView("room");
       } catch (err) {
         showToast("تعذر فتح غرفة الدائرة");
+      }
+    }
+
+    async function toggleMyPhoneInRoom(share) {
+      if (!activeRoomId || !currentUser || !userProfile) return;
+      try {
+        await updateDoc(doc(db, "rooms", activeRoomId), {
+          [`sharedPhones.${currentUser.uid}`]: share ? (userProfile.phone || "") : deleteField(),
+          updatedAtMs: Date.now()
+        });
+        showToast(share ? "تمت مشاركة رقمك داخل هذه الغرفة" : "تم إخفاء رقمك من هذه الغرفة");
+      } catch (err) {
+        showToast("تعذر تحديث خصوصية الرقم");
       }
     }
 
@@ -2377,7 +3405,7 @@
 
       try {
         await updateDoc(doc(db, "rooms", room.id), {
-          confirmations: updatedConf,
+          [`confirmations.${currentUser.uid}`]: true,
           status: allDone ? "completed" : "active",
           updatedAtMs: Date.now()
         });
@@ -2395,9 +3423,12 @@
 
     async function sendRoomMsg() {
       const inp = document.getElementById("chatInput");
-      const text = inp.value.trim();
+      const text = inp.value.trim().slice(0, 1000);
       const room = rooms.find(r => r.id === activeRoomId);
       if (!text || !room || !currentUser) return;
+
+      if (Date.now() - lastMsgAt < 1200) return;
+      lastMsgAt = Date.now();
       inp.value = "";
 
       try {
@@ -2450,6 +3481,10 @@
       toggleInterested,
       openCommentsSheet,
       postComment,
+      deleteCommentItem,
+      openReportSheet,
+      pickReportReason,
+      submitListingReport,
       openNotificationsSheet,
       markAllNotifsRead,
       openNotificationTarget,
@@ -2460,13 +3495,27 @@
       submitQuickProposal,
       submitProposal,
       startRoomFromLoop,
+      toggleMyPhoneInRoom,
       openRoomById,
       backToRoomsList,
       confirmMyPart,
       sendRoomMsg,
       recomputeLoops,
       openEditProfileSheet,
-      saveEditedProfile
+      saveEditedProfile,
+      openAdminPanel,
+      setAdminTab,
+      setAdminListingsSearch,
+      setAdminUsersSearch,
+      setDraftField,
+      toggleDraftFlag,
+      saveAppConfig,
+      adminTogglePin,
+      adminDeleteListing,
+      adminToggleVerify,
+      adminToggleBan,
+      adminResolveReport,
+      adminDeleteRoom
     });
 
     const savedTheme = localStorage.getItem("daira_theme");
