@@ -44,7 +44,6 @@ jobs:
         run: |
           if [ -f "android/variables.gradle" ]; then
             sed -i 's/minSdkVersion = 22/minSdkVersion = 23/g' android/variables.gradle
-            cat android/variables.gradle
           fi
 
       - name: Sync Capacitor Android
@@ -53,13 +52,23 @@ jobs:
       - name: Add Google Sign-In Dependency (play-services-auth)
         run: |
           printf "\ndependencies {\n    implementation 'com.google.android.gms:play-services-auth:21.2.0'\n}\n" >> android/app/build.gradle
-          tail -n 6 android/app/build.gradle
+
+      - name: Harden Android Security (Fixes V5 allowBackup & V7 Network Config)
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          cat << 'EOF' > android/app/src/main/res/xml/network_security_config.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+              <base-config cleartextTrafficPermitted="false" />
+          </network-security-config>
+          EOF
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false" android:networkSecurityConfig="@xml\/network_security_config"/g' android/app/src/main/AndroidManifest.xml
+          grep "allowBackup" android/app/src/main/AndroidManifest.xml
 
       - name: Apply Pre-Generated App Icons
         run: |
           if [ -d "assets/res" ]; then
             cp -r assets/res/* android/app/src/main/res/
-            echo "App icons applied successfully."
           fi
 
       - name: Copy google-services.json if present
@@ -67,68 +76,16 @@ jobs:
           if [ -f "google-services.json" ]; then
             cp google-services.json android/app/google-services.json
             echo "google-services.json copied to android/app/"
-          else
-            echo "Notice: google-services.json not found in repo root."
           fi
 
-      - name: Add Crash Screen for Debugging
-        run: |
-          mkdir -p android/app/src/main/java/com/loop/daira
-          cat << 'EOF' > android/app/src/main/java/com/loop/daira/MainActivity.java
-          package com.loop.daira;
-
-          import android.os.Bundle;
-          import android.widget.ScrollView;
-          import android.widget.TextView;
-          import com.getcapacitor.BridgeActivity;
-          import java.io.PrintWriter;
-          import java.io.StringWriter;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  try {
-                      super.onCreate(savedInstanceState);
-                  } catch (Throwable t) {
-                      StringWriter sw = new StringWriter();
-                      t.printStackTrace(new PrintWriter(sw));
-                      TextView tv = new TextView(this);
-                      tv.setText("CRASH LOG:\n\n" + sw.toString());
-                      tv.setPadding(32, 80, 32, 32);
-                      tv.setTextSize(12);
-                      tv.setTextIsSelectable(true);
-                      ScrollView sv = new ScrollView(this);
-                      sv.addView(tv);
-                      setContentView(sv);
-                  }
-              }
-          }
-          EOF
-
-      - name: Build Debug APK
-        run: |
-          chmod +x android/gradlew
-          cd android
-          ./gradlew assembleDebug
-
-      - name: Verify Google Services Resources
-        run: |
-          grep -rn "default_web_client_id" android/app/build/generated/ || echo "WARNING: default_web_client_id NOT GENERATED"
-
-      - name: Print Debug Keystore SHA-1 (for Firebase Console)
-        run: |
-          if [ -f "$HOME/.android/debug.keystore" ]; then
-            echo "=== COPY THIS SHA-1 TO FIREBASE CONSOLE (Android App: com.loop.daira) ==="
-            keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
-          fi
-
-      - name: Build Signed Release APK (if Keystore Secrets exist)
+      - name: Build Signed Release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          chmod +x android/gradlew
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
             cd android
@@ -138,7 +95,8 @@ jobs:
               -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           else
-            echo "Skipping Release APK (no KEYSTORE_BASE64 secret configured)."
+            cd android
+            ./gradlew assembleDebug
           fi
 
       - name: Collect Built APK
